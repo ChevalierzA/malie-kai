@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 const root = path.resolve(import.meta.dirname, '..');
 const products = JSON.parse(await fs.readFile(path.join(root, 'data/products.json'), 'utf8'));
 const dist = path.join(root, 'dist');
-const assetVersions = Object.fromEntries(await Promise.all(['styles.css','home-hero.css','app.js','collection.css','collection.js','fade-content.js','story-delight.js','ocean-expand.css','ocean-expand.js'].map(async file =>
+const assetVersions = Object.fromEntries(await Promise.all(['styles.css','home-hero.css','app.js','collection.css','collection.js','fade-content.js','memories-book.css','memories-book.js','ocean-expand.css','ocean-expand.js'].map(async file =>
  [file, createHash('sha256').update(await fs.readFile(path.join(dist,file))).digest('hex').slice(0,12)]
 )));
 const versionAssets = html => html.replace(/((?:src|href)=")([^"]+)(")/g, (match, start, url, end) => {
@@ -13,6 +13,8 @@ const versionAssets = html => html.replace(/((?:src|href)=")([^"]+)(")/g, (match
 });
 const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const arrow = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>';
+const expandPage = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14 4h6v6M20 4l-7 7M10 20H4v-6M4 20l7-7"/></svg>';
+const allPages = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>';
 const logo = prefix => `<span class="brand-crop"><img src="${prefix}assets/images/logo.webp" width="512" height="512" alt="Malie Kai" decoding="async"></span>`;
 function circularLogo(home) {
  const text = 'Malie Kai';
@@ -22,7 +24,7 @@ function circularLogo(home) {
  return `<div class="footer-brand"><a class="circular-text" href="${home || '#top'}" aria-label="Malie Kai home" draggable="false" data-spin-duration="8" data-hover-tilt="30" data-letter-spacing="0.15" data-start-angle="-110" data-repeat="2"><span class="circular-text__tilt" aria-hidden="true"><span class="circular-text__line"></span><span class="circular-text__ring">${letters}</span></span></a><button class="circular-text__pause" type="button" aria-label="Pause logo animation" title="Pause logo animation" hidden><svg class="pause-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 7v10M15 7v10"/></svg><svg class="play-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 9 6-9 6Z"/></svg></button></div>`;
 }
 function head(title, description, prefix='', motion=false) {
- const storyMotion = motion ? '<link rel="stylesheet" href="home-hero.css"><script src="story-delight.js" defer></script><link rel="stylesheet" href="ocean-expand.css"><script src="ocean-expand.js" defer></script>' : '';
+ const storyMotion = motion ? '<link rel="stylesheet" href="home-hero.css"><link rel="stylesheet" href="memories-book.css"><script src="memories-book.js" defer></script><link rel="stylesheet" href="ocean-expand.css"><script src="ocean-expand.js" defer></script>' : '';
  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f7f4ef"><title>${esc(title)}</title><meta name="description" content="${esc(description)}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:type" content="website"><link rel="icon" type="image/png" href="${prefix}assets/images/favicon.png"><link rel="preload" as="font" type="font/woff2" href="${prefix}assets/fonts/alike.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="${prefix}assets/fonts/manrope.woff2" crossorigin><link rel="stylesheet" href="${prefix}styles.css"><script src="${prefix}app.js" defer></script><link rel="stylesheet" href="${prefix}circular-text.css"><script src="${prefix}circular-text.js" defer></script><script src="${prefix}assets/vendor/gsap/gsap.min.js" defer></script><script src="${prefix}assets/vendor/gsap/ScrollTrigger.min.js" defer></script><script src="${prefix}fade-content.js" defer></script>${motion ? '<link rel="stylesheet" href="collection.css"><script src="assets/vendor/gsap/SplitText.min.js" defer></script><script src="motion.js" defer></script><script src="collection.js" defer></script><link rel="stylesheet" href="staggered-menu.css"><script src="staggered-menu.js" defer></script>' : ''}${storyMotion}</head>`;
 }
 const menuIcon = '<span class="sm-icon" aria-hidden="true"><span></span><span></span></span>';
@@ -43,29 +45,68 @@ function productImage(p, prefix='', sizes='(max-width: 600px) 43vw, 24vw', eager
 function galleryPanel(p, i) {
  return `<li class="ag-panel" data-frame="${p.slug}"><div class="ag-media">${productImage(p,'','(max-width: 700px) 88vw, 38vw')}</div><button class="ag-toggle" type="button" aria-label="Show ${esc(p.name)} frame" aria-controls="gallery-caption-${i}"><span class="ag-closed-label" aria-hidden="true">${p.name}</span></button><div class="ag-caption" id="gallery-caption-${i}"><h3>${p.name}</h3><a href="frames/${p.slug}.html" aria-label="Explore ${esc(p.name)}">Explore ${arrow}</a></div></li>`;
 }
-const story = `<section id="story" class="story" aria-labelledby="story-heading">
-  <div class="story-intro">
-    <h2 id="story-heading"><span>The same occasion.</span><span>A new memory.</span></h2>
-    <p>A birthday smile. A Halloween costume.<br class="story-break"> Another Christmas together.</p>
+const story = `<section id="story" class="memories" aria-label="Made for memories">
+  <div class="memory-book" data-mode="book" data-variant="matte" data-open-on="hover">
+    <div class="book-stage">
+      <div class="book-assembly">
+        <div class="book-back" aria-hidden="true"><span class="book-tab">Malie Kai</span></div>
+        <div id="book-pages" class="book-pages">
+          <article class="book-page" id="book-page-moments" aria-labelledby="story-heading">
+            <button class="book-page-open" type="button" data-page="0" aria-label="Read Made for the Moments Worth Keeping">
+              <span class="book-preview-title">Moments<br> Worth Keeping.</span>
+              <img src="assets/images/hero-800.webp" width="800" height="474" alt="" loading="lazy" decoding="async">
+              <span class="book-preview-action" aria-hidden="true">${expandPage}</span>
+            </button>
+            <div class="book-page-content">
+              <h2 id="story-heading" tabindex="-1">Made for the<br> Moments<br> <em>Worth Keeping.</em></h2>
+              <p>Thoughtfully designed keepsake frames and home décor, inspired by the calm of the sea and the moments we share.</p>
+              <div class="book-page-actions"><a class="memories-link" href="#collection">Explore the Collection ${arrow}</a><a class="memories-link" href="#book-page-story" data-read-page="1">Read Our Story ${arrow}</a></div>
+              <img class="book-page-picture" src="assets/images/hero-800.webp" width="800" height="474" alt="Christmas keepsake frame in a warmly lit family room" loading="lazy" decoding="async">
+            </div>
+          </article>
+          <article class="book-page" id="book-page-story" aria-labelledby="name-story-heading">
+            <button class="book-page-open" type="button" data-page="1" aria-label="Read A Name With a Story">
+              <span class="book-preview-title">A Name<br> With a Story</span>
+              <span class="book-preview-logo"><img src="assets/images/logo.webp" width="512" height="512" alt="" loading="lazy" decoding="async"></span>
+              <span class="book-preview-action" aria-hidden="true">${expandPage}</span>
+            </button>
+            <div class="book-page-content">
+              <h2 id="name-story-heading" tabindex="-1">A Name<br> With a Story</h2>
+              <p class="book-origin-lead">Malie Kai was inspired by our daughter, Momi, whose name means <em>“pearl”</em> in Hawaiian.</p>
+              <p>What began as a personal connection to Hawai‘i grew into a brand inspired by the ocean, family, and the little moments that make a life together.</p>
+              <span class="book-signature" aria-hidden="true">Malie Kai</span>
+            </div>
+          </article>
+          <article class="book-page" id="book-page-philosophy" aria-labelledby="philosophy-heading">
+            <button class="book-page-open" type="button" data-page="2" aria-label="Read Our Design Philosophy">
+              <span class="book-preview-title">Our Design<br> Philosophy</span>
+              <img src="assets/images/birthday-480.webp" width="1122" height="1402" alt="" loading="lazy" decoding="async">
+              <span class="book-preview-action" aria-hidden="true">${expandPage}</span>
+            </button>
+            <div class="book-page-content">
+              <h2 id="philosophy-heading" tabindex="-1">Our Design<br> Philosophy</h2>
+              <dl class="memories-values">
+                <div><dt>Inspired by Nature</dt><dd>Calm colors, organic forms, and details influenced by the beauty of the sea.</dd></div>
+                <div><dt>Made for Meaningful Moments</dt><dd>Thoughtful pieces that give photographs, celebrations, and family traditions a place in everyday life.</dd></div>
+                <div><dt>A Little Playfulness</dt><dd>Charming details and distinctive designs, created to feel at home in spaces shared by adults and children.</dd></div>
+              </dl>
+            </div>
+          </article>
+        </div>
+        <button class="book-front" type="button" aria-label="Open memories book" aria-expanded="false" aria-controls="book-pages">
+          <span class="book-face book-face-outer" aria-hidden="true"><span class="book-wordmark">Malie Kai</span><span class="book-cover-title">Made for<br> memories.</span><span class="book-cover-line"></span></span>
+          <span class="book-face book-face-inner" aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+    <nav class="book-navigation" aria-label="Book pages" hidden>
+      <button class="book-prev" type="button" aria-label="Previous page">${arrow}</button>
+      <span class="book-page-count">1 / 3</span>
+      <button class="book-overview" type="button" aria-label="All pages" title="All pages">${allPages}</button>
+      <button class="book-next" type="button" aria-label="Next page">${arrow}</button>
+    </nav>
+    <p class="book-announcement sr-only" role="status" aria-live="polite"></p>
   </div>
-  <figure class="story-composition">
-    <div class="story-photo">
-      <img src="assets/images/story-editorial-1536.webp" srcset="assets/images/story-editorial-640.webp 640w, assets/images/story-editorial-1000.webp 1000w, assets/images/story-editorial-1536.webp 1536w" sizes="(max-width: 960px) 88vw, (min-width: 1535px) 1012px, 66vw" width="1536" height="1024" alt="A green dinosaur keepsake frame with five photo spaces on a sunlit wooden table" loading="lazy" decoding="async">
-      <svg class="story-years" viewBox="0 0 1536 1024" aria-hidden="true" focusable="false">
-        <rect x="391" y="387" width="177" height="130" rx="7"/>
-        <rect x="835" y="388" width="169" height="128" rx="7"/>
-        <rect x="615" y="485" width="172" height="118" rx="7"/>
-        <rect x="388" y="587" width="153" height="104" rx="7"/>
-        <rect x="870" y="586" width="143" height="116" rx="7"/>
-      </svg>
-    </div>
-    <div class="story-note">
-      <h3>Five photos.<br>One growing story.</h3>
-      <p>Bring a favorite moment from each year into view, and see how much changes along the way.</p>
-      <a class="story-link" href="frames/dinosaur.html">Explore the dinosaur design <span>${arrow}</span></a>
-    </div>
-    <figcaption>Concept scene · “Leo” is an example name</figcaption>
-  </figure>
 </section>`;
 const home = `${head('Malie Kai — Keep the moments that matter', 'Keepsake photo frames for the celebrations and little milestones that become your family’s story. Discover the Malie Kai collection.','',true)}<body id="top" class="home-page">${header('','',true)}<main id="main"><section class="hero" aria-labelledby="hero-heading"><picture class="hero-picture"><source media="(max-width: 700px)" srcset="assets/images/christmas-480.webp 480w, assets/images/christmas-800.webp 800w" sizes="100vw"><img src="assets/images/hero-1630.webp" srcset="assets/images/hero-800.webp 800w, assets/images/hero-1280.webp 1280w, assets/images/hero-1630.webp 1630w" sizes="100vw" width="1630" height="965" alt="Christmas tree keepsake photo frame in a warmly lit holiday room" fetchpriority="high" decoding="async"></picture><div class="hero-copy"><h1 id="hero-heading"><span>The</span><span>Christmases</span><span>we keep.</span></h1><p>One frame. Years of Christmas memories.</p><a class="button" href="frames/christmas.html">Explore Christmas ${arrow}</a></div></section><section id="collection" class="collection" aria-labelledby="collection-heading"><div class="collection-heading"><h2 id="collection-heading">The collection</h2><p class="collection-hint"><span class="desktop-hint">A little room for every memory.</span><span class="touch-hint">Tap a frame to take a closer look.</span></p></div><ul class="accordion-gallery" aria-label="Keepsake frame collection">${products.map(galleryPanel).join('')}</ul></section>${story}<section id="ocean" class="ocean" aria-labelledby="ocean-heading"><div class="ocean-stage"><div class="ocean-frame"><img src="assets/images/ocean-1024.webp" srcset="assets/images/ocean-800.webp 800w, assets/images/ocean-1024.webp 1024w" sizes="100vw" width="1024" height="1536" alt="Pacific waves meeting the volcanic coastline of Hawaii" loading="lazy" decoding="async"><div class="ocean-scrim" aria-hidden="true"></div></div><div class="ocean-copy"><h2 id="ocean-heading">A little love<br>for our ocean.</h2><p>We give 1% to ocean<br class="desktop-break"> conservation organizations.</p></div></div></section></main>${footer()}</body></html>`;
 await fs.mkdir(path.join(dist, 'frames'), {recursive:true});
