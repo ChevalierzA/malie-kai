@@ -49,7 +49,7 @@ const story = `<section id="story" class="story" aria-labelledby="story-heading"
   </div>
   <figure class="story-composition">
     <div class="story-photo">
-      <img src="assets/images/story-editorial-1536.webp" srcset="assets/images/story-editorial-640.webp 640w, assets/images/story-editorial-1000.webp 1000w, assets/images/story-editorial-1536.webp 1536w" sizes="(max-width: 800px) 88vw, (min-width: 1535px) 1012px, 66vw" width="1536" height="1024" alt="A green dinosaur keepsake frame with five photo spaces on a sunlit wooden table" loading="lazy" decoding="async">
+      <img src="assets/images/story-editorial-1536.webp" srcset="assets/images/story-editorial-640.webp 640w, assets/images/story-editorial-1000.webp 1000w, assets/images/story-editorial-1536.webp 1536w" sizes="(max-width: 960px) 88vw, (min-width: 1535px) 1012px, 66vw" width="1536" height="1024" alt="A green dinosaur keepsake frame with five photo spaces on a sunlit wooden table" loading="lazy" decoding="async">
     </div>
     <div class="story-note">
       <h3>Five photos.<br>One growing story.</h3>
