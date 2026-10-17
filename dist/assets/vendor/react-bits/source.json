@@ -1,0 +1,9 @@
+{
+  "component": "Accordion Gallery",
+  "author": "David Haz",
+  "version": "310fc737fadcaa149a4e06fb088fc95332dc8bfb",
+  "source": "https://github.com/DavidHDev/react-bits/tree/310fc737fadcaa149a4e06fb088fc95332dc8bfb/src/content/Components/AccordionGallery",
+  "registry": "https://raw.githubusercontent.com/DavidHDev/react-bits/310fc737fadcaa149a4e06fb088fc95332dc8bfb/public/r/AccordionGallery-JS-CSS.json",
+  "license": "LICENSE.md",
+  "usage": "Native JavaScript adaptation in collection.js and collection.css; reused GSAP expansion math, responsive media sizing and interaction concept. No React runtime. Adjusted colors, photo fitting, parameters, keyboard handling and separate expansion/product links for Malie Kai."
+}

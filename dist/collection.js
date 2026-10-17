@@ -1,0 +1,139 @@
+/* Native adaptation of React Bits Accordion Gallery (David Haz).
+ * Source and license: assets/vendor/react-bits/source.json and LICENSE.md.
+ * GSAP exclusively owns panel flex growth and media transforms.
+ */
+(() => {
+  'use strict';
+  const root = document.querySelector('.accordion-gallery');
+  const { gsap } = window;
+  if (!root || !gsap) return;
+
+  const settings = {
+    defaultIndex: 0,
+    expandRatio: 0.38,
+    tabletExpandRatio: 0.46,
+    gap: 12,
+    mobileGap: 10,
+    radius: 16,
+    duration: 0.55,
+    mobileDuration: 0.38,
+    ease: 'power3.out',
+    parallax: 0.12
+  };
+  // Grayscale and tilt are deliberately omitted to preserve product color and shape.
+  const panels = [...root.querySelectorAll('.ag-panel')];
+  const buttons = panels.map(panel => panel.querySelector('.ag-toggle'));
+  const captions = panels.map(panel => panel.querySelector('.ag-caption'));
+  const media = panels.map(panel => panel.querySelector('.ag-media'));
+  let active = Math.min(settings.defaultIndex, panels.length - 1);
+  let match;
+
+  function mount() {
+    match = gsap.matchMedia();
+    match.add({
+      desktop: '(min-width: 701px)',
+      mobile: '(max-width: 700px)',
+      reduced: '(prefers-reduced-motion: reduce)'
+    }, context => {
+      const { mobile, reduced } = context.conditions;
+      const cleanups = [];
+      let timeline;
+      let lastWidth = 0;
+      let mediaWidth;
+      let grow;
+      root.classList.add('ag-enhanced');
+      root.style.setProperty('--ag-gap', `${mobile ? settings.mobileGap : settings.gap}px`);
+      root.style.setProperty('--ag-radius', `${mobile ? 12 : settings.radius}px`);
+
+      context.add('render', (animate = true) => {
+        timeline?.kill();
+        const duration = animate && !reduced ? (mobile ? settings.mobileDuration : settings.duration) : 0;
+        panels.forEach((panel, index) => {
+          const selected = index === active;
+          panel.classList.toggle('ag-selected', selected);
+          buttons[index].setAttribute('aria-expanded', String(selected));
+          captions[index].inert = !selected;
+          captions[index].setAttribute('aria-hidden', String(!selected));
+        });
+        timeline = gsap.timeline({defaults: {duration, ease: settings.ease, overwrite: 'auto'}});
+        panels.forEach((panel, index) => {
+          const selected = index === active;
+          const drift = Math.max(-1.5, Math.min(1.5, active - index));
+          timeline.to(panel, {flexGrow: selected ? grow : 1}, 0)
+            .to(media[index], {
+              xPercent: -50, yPercent: -50,
+              x: mobile || selected ? 0 : drift * settings.parallax * mediaWidth * 0.06,
+              y: 0
+            }, 0);
+        });
+      });
+
+      const measure = () => {
+        const width = root.getBoundingClientRect().width;
+        if (!width || Math.abs(width - lastWidth) < 0.5) return;
+        lastWidth = width;
+        const gap = mobile ? settings.mobileGap : settings.gap;
+        const ratio = width < 800 ? settings.tabletExpandRatio : settings.expandRatio;
+        const photoHeight = mobile ? Math.min(width * 1.25 + 76, 520) : Math.min(600, Math.max(480, width * 0.44));
+        const collapsedHeight = 64;
+        const totalHeight = mobile ? photoHeight + (panels.length - 1) * (collapsedHeight + gap) : photoHeight;
+        mediaWidth = mobile ? width : (width - gap * (panels.length - 1)) * ratio;
+        grow = mobile ? photoHeight / collapsedHeight : ratio * (panels.length - 1) / (1 - ratio);
+        root.style.height = `${totalHeight}px`;
+        root.style.setProperty('--ag-media-width', `${mediaWidth}px`);
+        root.style.setProperty('--ag-media-height', `${photoHeight}px`);
+        context.render(false);
+      };
+      const activate = index => {
+        if (index === active) return;
+        active = index;
+        context.render();
+      };
+      const listen = (element, name, fn) => {
+        element.addEventListener(name, fn);
+        cleanups.push(() => element.removeEventListener(name, fn));
+      };
+      buttons.forEach((button, index) => {
+        listen(button, 'click', () => activate(index));
+        listen(button, 'focus', () => activate(index));
+        listen(panels[index], 'pointerenter', event => {
+          const keyboardInside = root.contains(document.activeElement) && document.activeElement.matches(':focus-visible');
+          if (!mobile && event.pointerType === 'mouse' && !keyboardInside) activate(index);
+        });
+        listen(button, 'keydown', event => {
+          let next;
+          if (event.key === 'ArrowRight' || event.key === 'ArrowDown') next = (index + 1) % panels.length;
+          else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') next = (index - 1 + panels.length) % panels.length;
+          else if (event.key === 'Home') next = 0;
+          else if (event.key === 'End') next = panels.length - 1;
+          if (next === undefined) return;
+          event.preventDefault();
+          buttons[next].focus({preventScroll: true});
+          // The phone gallery can exceed a viewport. Keep keyboard selection visible
+          // only when it would otherwise be offscreen; native page scrolling is retained.
+          if (mobile) buttons[next].scrollIntoView({block: 'nearest', behavior: 'instant'});
+        });
+      });
+      listen(document, 'visibilitychange', () => { if (document.hidden) timeline?.progress(1); });
+      const observer = new ResizeObserver(measure);
+      observer.observe(root);
+      measure();
+      return () => {
+        timeline?.kill();
+        observer.disconnect();
+        cleanups.forEach(cleanup => cleanup());
+        root.classList.remove('ag-enhanced');
+        root.removeAttribute('style');
+        panels.forEach((panel, index) => {
+          panel.classList.remove('ag-selected');
+          buttons[index].removeAttribute('aria-expanded');
+          captions[index].inert = false;
+          captions[index].removeAttribute('aria-hidden');
+        });
+      };
+    });
+  }
+  mount();
+  window.addEventListener('pagehide', () => { match?.revert(); match = null; });
+  window.addEventListener('pageshow', event => { if (event.persisted && !match) mount(); });
+})();

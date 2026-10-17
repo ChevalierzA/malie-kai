@@ -9,11 +9,15 @@ Run `python -m http.server 52188 --directory dist` and open `http://localhost:52
 For the local SplitText before/after review, run `node tools/preview-splittext.mjs`
 and open `http://127.0.0.1:52190/`. See `docs/SPLITTEXT.md` for scope and verification.
 
+The latest collection comparison runs with `node tools/preview-accordion.mjs`
+at `http://127.0.0.1:52191/`. `docs/COLLECTION.md` records its tuned parameters and checks.
+
 ## Editing
 
 - `data/products.json` contains the six product names, descriptions and image references.
 - `tools/build-pages.mjs` generates the homepage and six product pages. Run `node tools/build-pages.mjs` after content/template changes.
 - `dist/styles.css` and `dist/app.js` are the authored stylesheet and progressive mobile navigation.
+- `dist/motion.js` owns the homepage entrance; `dist/collection.js` and `dist/collection.css` implement the native GSAP accordion gallery.
 - `node tools/validate.mjs` checks local assets, links, anchors and page metadata. See `QA.md` for browser verification and its scope.
 - `source-assets/` preserves the original supplied files. `dist/assets/images/` contains responsive images. Scene prompts and metadata are retained in `asset-work/`.
 - Alike and Manrope are self-hosted; their font licenses live in `dist/assets/fonts/`.

@@ -1,6 +1,6 @@
 # Homepage title SplitText review — 2026-10-17
 
-Local only; this change has not been deployed. Baseline: published commit
+Originally reviewed locally, then published as version 4 on 17 October 2026. Baseline: published commit
 `84e7983a543c8492fe1fb85c37cd570eaad638eb`.
 
 ## Minimal integration
