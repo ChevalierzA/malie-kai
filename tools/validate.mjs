@@ -15,7 +15,8 @@ for(const file of files.filter(f=>f.endsWith('.html'))) {
  refs.push(...[...html.matchAll(/srcset="([^"]+)"/g)].flatMap(m=>m[1].split(',').map(x=>x.trim().split(/\s+/)[0])));
  for(const ref of refs){
   if(/^(https?:|mailto:|data:)/.test(ref))continue;
-  const [rel,hash]=ref.split('#');
+  const [pathAndQuery,hash]=ref.split('#');
+  const rel=pathAndQuery.split('?')[0];
   const target=rel?(rel.startsWith('/')?path.join(root,rel):path.resolve(path.dirname(file),rel)):file;
   try {const contents=await fs.readFile(target);references++;if(hash&&target.endsWith('.html')&&!contents.toString().includes(`id="${hash}"`))errors.push(ref+': missing anchor');}catch{errors.push(path.relative(root,file)+': missing '+ref);}
  }

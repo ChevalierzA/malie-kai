@@ -1,8 +1,16 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import {createHash} from 'node:crypto';
 const root = path.resolve(import.meta.dirname, '..');
 const products = JSON.parse(await fs.readFile(path.join(root, 'data/products.json'), 'utf8'));
 const dist = path.join(root, 'dist');
+const assetVersions = Object.fromEntries(await Promise.all(['styles.css','app.js','collection.css','collection.js'].map(async file =>
+ [file, createHash('sha256').update(await fs.readFile(path.join(dist,file))).digest('hex').slice(0,12)]
+)));
+const versionAssets = html => html.replace(/((?:src|href)=")([^"]+)(")/g, (match, start, url, end) => {
+ const version = assetVersions[url.split('/').at(-1)];
+ return version ? `${start}${url}?v=${version}${end}` : match;
+});
 const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const arrow = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>';
 const logo = prefix => `<span class="brand-crop"><img src="${prefix}assets/images/logo.webp" width="512" height="512" alt="Malie Kai" decoding="async"></span>`;
@@ -18,21 +26,21 @@ function head(title, description, prefix='', motion=false) {
 }
 const menuIcon = '<span class="sm-icon" aria-hidden="true"><span></span><span></span></span>';
 function staggeredMenu() {
- const items = [['The collection','#collection'],['Our story','#story'],['Our ocean promise','#ocean']];
+ const items = [['The collection','#collection'],['Made for memories','#story'],['Our ocean promise','#ocean']];
  return `<dialog id="site-menu" class="sm-dialog" aria-label="Site navigation"><div class="sm-scrim" aria-hidden="true"></div><div class="sm-prelayers" aria-hidden="true"><div class="sm-prelayer"></div><div class="sm-prelayer"></div></div><div class="sm-panel"><nav aria-label="Main navigation"><ul class="sm-panel-list">${items.map(([label,href])=>`<li><a class="sm-panel-item" href="${href}"><span class="sm-label-mask"><span class="sm-panel-itemLabel">${label}</span></span>${arrow}</a></li>`).join('')}</ul></nav></div><button class="sm-close" type="button" aria-label="Close menu" autofocus><span class="sm-toggle-textWrap" aria-hidden="true"><span class="sm-toggle-textInner"><span>Menu</span><span>Close</span></span></span>${menuIcon}</button></dialog>`;
 }
-function header(prefix='', home='', staggered=false) {
- if (staggered) return `<a class="skip-link" href="#main">Skip to content</a><header class="site-header sm-header"><a class="brand" href="#top" aria-label="Malie Kai home">${logo(prefix)}</a><button class="sm-trigger" type="button" aria-label="Open menu" aria-haspopup="dialog" aria-expanded="false" aria-controls="site-menu" hidden><span>Menu</span>${menuIcon}</button><nav class="primary-nav sm-fallback" aria-label="Main navigation"><a href="#collection">The collection</a><a href="#story">Our story</a><a href="#ocean">Our ocean promise</a></nav></header>${staggeredMenu()}`;
- return `<a class="skip-link" href="#main">Skip to content</a><header class="site-header"><a class="brand" href="${home || '#top'}" aria-label="Malie Kai home">${logo(prefix)}</a><button class="menu-toggle" type="button" aria-controls="primary-nav" aria-expanded="false"><span>Menu</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button><nav id="primary-nav" class="primary-nav" aria-label="Main navigation"><a href="${home}#collection">The collection</a><a href="${home}#story">Our story</a><a href="${home}#ocean">Our ocean promise</a></nav></header>`;
+function header(prefix='', home='', staggered=false, frame='') {
+ if (staggered) return `<a class="skip-link" href="#main">Skip to content</a><header class="site-header sm-header"><a class="brand" href="#top" aria-label="Malie Kai home">${logo(prefix)}</a><button class="sm-trigger" type="button" aria-label="Open menu" aria-haspopup="dialog" aria-expanded="false" aria-controls="site-menu" hidden><span>Menu</span>${menuIcon}</button><nav class="primary-nav sm-fallback" aria-label="Main navigation"><a href="#collection">The collection</a><a href="#story">Made for memories</a><a href="#ocean">Our ocean promise</a></nav></header>${staggeredMenu()}`;
+ return `<a class="skip-link" href="#main">Skip to content</a><header class="site-header"><a class="brand" href="${home || '#top'}" aria-label="Malie Kai home">${logo(prefix)}</a><button class="menu-toggle" type="button" aria-controls="primary-nav" aria-expanded="false"><span>Menu</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button><nav id="primary-nav" class="primary-nav" aria-label="Main navigation"><a href="${home}${frame ? '?frame='+frame : ''}#collection">The collection</a><a href="${home}#story">Made for memories</a><a href="${home}#ocean">Our ocean promise</a></nav></header>`;
 }
-function footer(prefix='', home='') {
- return `<footer id="footer" class="site-footer">${circularLogo(home)}<nav aria-label="Footer navigation"><a href="${home}#collection">The collection</a><a href="${home}#story">Our story</a><a href="${home}#ocean">Our ocean promise</a></nav><small>© 2026 Malie Kai</small></footer>`;
+function footer(prefix='', home='', frame='') {
+ return `<footer id="footer" class="site-footer">${circularLogo(home)}<nav aria-label="Footer navigation"><a href="${home}${frame ? '?frame='+frame : ''}#collection">The collection</a><a href="${home}#story">Made for memories</a><a href="${home}#ocean">Our ocean promise</a></nav><small>© 2026 Malie Kai</small></footer>`;
 }
 function productImage(p, prefix='', sizes='(max-width: 600px) 43vw, 24vw', eager=false) {
  return `<img src="${prefix}assets/images/${p.image}-800.webp" srcset="${prefix}assets/images/${p.image}-480.webp 480w, ${prefix}assets/images/${p.image}-800.webp 800w, ${prefix}assets/images/${p.image}-${p.maxWidth}.webp ${p.maxWidth}w" sizes="${sizes}" width="${p.width}" height="${p.height}" alt="${esc(p.alt)}" loading="${eager ? 'eager' : 'lazy'}" decoding="async">`;
 }
 function galleryPanel(p, i) {
- return `<li class="ag-panel" data-frame="${p.slug}"><div class="ag-media">${productImage(p,'','(max-width: 1100px) 88vw, 34vw')}</div><button class="ag-toggle" type="button" aria-label="Show ${esc(p.name)} frame" aria-controls="gallery-caption-${i}"><span class="ag-closed-label" aria-hidden="true">${p.name}</span></button><div class="ag-caption" id="gallery-caption-${i}"><h3>${p.name}</h3><a href="frames/${p.slug}.html" aria-label="Explore ${esc(p.name)}">Explore ${arrow}</a></div></li>`;
+ return `<li class="ag-panel" data-frame="${p.slug}"><div class="ag-media">${productImage(p,'','(max-width: 700px) 88vw, 38vw')}</div><button class="ag-toggle" type="button" aria-label="Show ${esc(p.name)} frame" aria-controls="gallery-caption-${i}"><span class="ag-closed-label" aria-hidden="true">${p.name}</span></button><div class="ag-caption" id="gallery-caption-${i}"><h3>${p.name}</h3><a href="frames/${p.slug}.html" aria-label="Explore ${esc(p.name)}">Explore ${arrow}</a></div></li>`;
 }
 const story = `<section id="story" class="story" aria-labelledby="story-heading">
   <div class="story-intro">
@@ -44,8 +52,8 @@ const story = `<section id="story" class="story" aria-labelledby="story-heading"
       <img src="assets/images/story-editorial-1536.webp" srcset="assets/images/story-editorial-640.webp 640w, assets/images/story-editorial-1000.webp 1000w, assets/images/story-editorial-1536.webp 1536w" sizes="(max-width: 800px) 88vw, (min-width: 1535px) 1012px, 66vw" width="1536" height="1024" alt="A green dinosaur keepsake frame with five photo spaces on a sunlit wooden table" loading="lazy" decoding="async">
     </div>
     <div class="story-note">
-      <h3>Five photo spaces.<br>Years of growing together.</h3>
-      <p>Five photo spaces bring moments from different years into one view.</p>
+      <h3>Five photos.<br>One growing story.</h3>
+      <p>Bring a favorite moment from each year into view, and see how much changes along the way.</p>
       <a class="story-link" href="frames/dinosaur.html">Explore the dinosaur design <span>${arrow}</span></a>
     </div>
     <figcaption>Concept scene · “Leo” is an example name</figcaption>
@@ -53,11 +61,13 @@ const story = `<section id="story" class="story" aria-labelledby="story-heading"
 </section>`;
 const home = `${head('Malie Kai — Keep the moments that matter', 'Keepsake photo frames for the celebrations and little milestones that become your family’s story. Discover the Malie Kai collection.','',true)}<body id="top">${header('','',true)}<main id="main"><section class="hero" aria-labelledby="hero-heading"><picture class="hero-picture"><source media="(max-width: 600px)" srcset="assets/images/christmas-480.webp 480w, assets/images/christmas-800.webp 800w" sizes="100vw"><img src="assets/images/hero-1630.webp" srcset="assets/images/hero-800.webp 800w, assets/images/hero-1280.webp 1280w, assets/images/hero-1630.webp 1630w" sizes="100vw" width="1630" height="965" alt="Christmas tree keepsake photo frame in a warmly lit holiday room" fetchpriority="high" decoding="async"></picture><div class="hero-copy"><h1 id="hero-heading"><span>The</span><span>Christmases</span><span>we keep.</span></h1><p>One frame. Years of Christmas memories.</p><a class="button" href="frames/christmas.html">Explore Christmas ${arrow}</a></div></section><section id="collection" class="collection" aria-labelledby="collection-heading"><div class="collection-heading"><h2 id="collection-heading">The collection</h2><p class="collection-hint"><span class="desktop-hint">A little room for every memory.</span><span class="touch-hint">Tap a frame to take a closer look.</span></p></div><ul class="accordion-gallery" aria-label="Keepsake frame collection">${products.map(galleryPanel).join('')}</ul></section>${story}<section id="ocean" class="ocean" aria-labelledby="ocean-heading"><img src="assets/images/ocean-1024.webp" srcset="assets/images/ocean-800.webp 800w, assets/images/ocean-1024.webp 1024w" sizes="100vw" width="1024" height="1536" alt="Pacific waves meeting the volcanic coastline of Hawaii" loading="lazy" decoding="async"><div class="ocean-copy"><h2 id="ocean-heading">A little love<br>for our ocean.</h2><p>We give 1% to ocean<br class="desktop-break"> conservation organizations.</p></div></section></main>${footer()}</body></html>`;
 await fs.mkdir(path.join(dist, 'frames'), {recursive:true});
-await fs.writeFile(path.join(dist, 'index.html'), home);
+await fs.writeFile(path.join(dist, 'index.html'), versionAssets(home));
 for (const [i,p] of products.entries()) {
  const next = products[(i+1)%products.length];
- const page = `${head(`${p.name} Keepsake Photo Frame — Malie Kai`,p.description,'../')}<body id="top" class="frame-page">${header('../','../index.html')}<main id="main" class="frame-main"><a class="back-link" href="../index.html#collection">${arrow} Back to the collection</a><article class="frame-detail"><div class="frame-image">${productImage(p,'../','(max-width: 700px) 88vw, 48vw',true)}</div><div class="frame-copy"><h1>${p.name}</h1><p>${esc(p.description)}</p><a class="text-link" href="../assets/images/${p.image}-${p.maxWidth}.webp" target="_blank" rel="noopener">View full image <span class="sr-only">(opens in a new tab)</span>${arrow}</a></div></article><nav class="frame-next" aria-label="Continue exploring"><span>Another chapter to keep</span><a href="${next.slug}.html">${next.name} ${arrow}</a></nav></main>${footer('../','../index.html')}</body></html>`;
- await fs.writeFile(path.join(dist,'frames',p.slug+'.html'),page);
+ const exampleName = {dinosaur: 'Leo', 'first-day-of-school': 'Alex'}[p.slug];
+ const imageCaption = exampleName ? `<figcaption>Product image · “${exampleName}” is an example name</figcaption>` : '';
+ const page = `${head(`${p.name} Keepsake Photo Frame — Malie Kai`,p.description,'../')}<body id="top" class="frame-page">${header('../','../index.html',false,p.slug)}<main id="main" class="frame-main"><a class="back-link" href="../index.html?frame=${p.slug}#collection">${arrow} Back to the collection</a><article class="frame-detail"><figure class="frame-visual"><div class="frame-image">${productImage(p,'../','(max-width: 700px) 88vw, 48vw',true)}</div>${imageCaption}</figure><div class="frame-copy"><h1>${p.name}</h1><p>${esc(p.description)}</p><a class="text-link" href="../assets/images/${p.image}-${p.maxWidth}.webp" target="_blank" rel="noopener">View full image <span class="sr-only">(opens in a new tab)</span>${arrow}</a></div></article><nav class="frame-next" aria-label="Continue exploring"><span>Another chapter to keep</span><a href="${next.slug}.html">${next.name} ${arrow}</a></nav></main>${footer('../','../index.html',p.slug)}</body></html>`;
+ await fs.writeFile(path.join(dist,'frames',p.slug+'.html'),versionAssets(page));
 }
 await fs.writeFile(path.join(dist,'404.html'),`${head('Page not found — Malie Kai','Find your way back to the Malie Kai keepsake collection.')}<body>${header('','index.html')}<main id="main" class="not-found"><h1>A little off the path.</h1><p>We couldn’t find this page. Your next memory is waiting in the collection.</p><a class="button" href="/index.html#collection">Explore the collection ${arrow}</a></main>${footer('','index.html')}</body></html>` .replaceAll('href="assets/','href="/assets/').replaceAll('src="assets/','src="/assets/').replace('href="styles.css"','href="/styles.css"').replace('src="app.js"','src="/app.js"').replace('src="fade-content.js"','src="/fade-content.js"').replace('href="circular-text.css"','href="/circular-text.css"').replace('src="circular-text.js"','src="/circular-text.js"').replaceAll('href="index.html','href="/index.html'));
 console.log('Built homepage, 6 frame pages, and 404 page.');

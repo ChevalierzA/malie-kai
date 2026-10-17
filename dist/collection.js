@@ -10,7 +10,8 @@
 
   const settings = {
     defaultIndex: 0,
-    expandRatio: 0.34,
+    expandRatio: 0.38,
+    tabletExpandRatio: 0.46,
     gap: 12,
     mobileGap: 10,
     radius: 16,
@@ -24,16 +25,35 @@
   const buttons = panels.map(panel => panel.querySelector('.ag-toggle'));
   const captions = panels.map(panel => panel.querySelector('.ag-caption'));
   const media = panels.map(panel => panel.querySelector('.ag-media'));
-  // Wider frames need a wider view when their panel is folded.
-  const previewScale = panels.map(panel => ({dinosaur: 0.68, 'first-day-of-school': 0.76}[panel.dataset.frame] || 1));
-  let active = Math.min(settings.defaultIndex, panels.length - 1);
+  const frameIds = panels.map(panel => panel.dataset.frame);
+  const stateKey = 'malie-kai:collection-frame';
+  const initialFrame = () => {
+    const requested = new URL(location.href).searchParams.get('frame');
+    if (frameIds.includes(requested)) return requested;
+    if (frameIds.includes(history.state?.collectionFrame)) return history.state.collectionFrame;
+    try { if (location.hash === '#collection') return sessionStorage.getItem(stateKey); } catch {}
+    return null;
+  };
+  let active = frameIds.indexOf(initialFrame());
+  if (active < 0) active = Math.min(settings.defaultIndex, panels.length - 1);
   let match;
+  const remember = () => {
+    const frame = frameIds[active];
+    // History belongs to this entry; session storage is only a same-tab fallback.
+    try {
+      const url = new URL(location.href);
+      if (url.searchParams.has('frame')) url.searchParams.set('frame', frame);
+      history.replaceState({...history.state, collectionFrame: frame}, '', url);
+    } catch {}
+    try { sessionStorage.setItem(stateKey, frame); } catch {}
+  };
+  remember();
 
   function mount() {
     match = gsap.matchMedia();
     match.add({
-      desktop: '(min-width: 1101px)',
-      mobile: '(max-width: 1100px)',
+      desktop: '(min-width: 701px)',
+      mobile: '(max-width: 700px)',
       reduced: '(prefers-reduced-motion: reduce)'
     }, context => {
       const { mobile, reduced } = context.conditions;
@@ -64,8 +84,7 @@
             .to(media[index], {
               xPercent: -50, yPercent: -50,
               x: mobile || selected ? 0 : drift * settings.parallax * mediaWidth * 0.06,
-              y: 0,
-              scale: mobile || selected ? 1 : previewScale[index]
+              y: 0
             }, 0);
         });
       });
@@ -76,7 +95,7 @@
         if (!width || Math.abs(width - lastWidth) < 0.5) return;
         lastWidth = width;
         const gap = mobile ? settings.mobileGap : settings.gap;
-        const ratio = settings.expandRatio;
+        const ratio = width < 800 ? settings.tabletExpandRatio : settings.expandRatio;
         const photoHeight = mobile ? Math.min(width * 1.25 + 76, 520) : Math.min(600, Math.max(480, width * 0.44));
         const collapsedHeight = 64;
         const totalHeight = mobile ? photoHeight + (panels.length - 1) * (collapsedHeight + gap) : photoHeight;
@@ -90,6 +109,7 @@
       const activate = index => {
         if (index === active) return;
         active = index;
+        remember();
         context.render();
       };
       const listen = (element, name, fn) => {
@@ -118,6 +138,7 @@
         });
       });
       listen(document, 'visibilitychange', () => { if (document.hidden) timeline?.progress(1); });
+      listen(window, 'pagehide', () => timeline?.progress(1));
       const observer = new ResizeObserver(measure);
       observer.observe(root);
       measure();
@@ -139,6 +160,9 @@
     });
   }
   mount();
-  window.addEventListener('pagehide', () => { match?.revert(); match = null; });
+  window.addEventListener('pagehide', event => {
+    // Keep the measured layout in BFCache so native Back restores its scroll position.
+    if (!event.persisted) { match?.revert(); match = null; }
+  });
   window.addEventListener('pageshow', event => { if (event.persisted && !match) mount(); });
 })();

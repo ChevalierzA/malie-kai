@@ -41,6 +41,9 @@
 
 /* Our story: a photograph and a note on the same editorial spread. */
 .story{--story-green:#243f34;max-width:1350px;width:88%;margin:0 auto;padding:48px 0 112px;color:var(--story-green)}
+.frame-visual{min-width:0}
+.frame-visual figcaption{margin-top:16px;font-size:14px;line-height:1.6;color:var(--muted)}
+section[id][tabindex="-1"]:focus{outline:none}
 .story-intro{display:grid;grid-template-columns:1.25fr 1fr;align-items:end;gap:64px;margin-bottom:72px}
 .story-intro h2{font-size:clamp(40px,4.4vw,68px);line-height:1.08;letter-spacing:-.04em}
 .story-intro h2 span{display:block}
