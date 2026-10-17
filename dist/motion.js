@@ -3,10 +3,11 @@
 
   const hero = document.querySelector('.hero');
   const collection = document.querySelector('#collection');
-  const { gsap, ScrollTrigger } = window;
+  const { gsap, ScrollTrigger, SplitText } = window;
   // The complete HTML stays visible if either optional dependency fails.
   if (!hero || !collection || !gsap || !ScrollTrigger) return;
   gsap.registerPlugin(ScrollTrigger);
+  if (SplitText) gsap.registerPlugin(SplitText);
 
   const headline = hero.querySelector('h1');
   const intro = hero.querySelector('p');
@@ -46,20 +47,42 @@
 
       if (!heroPlayed && !deepLink && heroRect.top > -32) {
         heroPlayed = true;
-        const heroTargets = [headline, intro, action, image];
+        // Split words inside the existing rows, never the responsive line structure.
+        // Words stay in normal flow: font loading and resizing need no fixed measurements.
+        const originalLabel = headline.getAttribute('aria-label');
+        let split;
+        if (SplitText) {
+          const rows = [...headline.children];
+          headline.setAttribute('aria-label', rows.map(row => row.textContent.trim()).join(' '));
+          split = SplitText.create(rows, { type: 'words', tag: 'span', wordsClass: 'hero-word', aria: 'hidden' });
+        }
+        const headingTargets = split ? split.words : [headline];
+        const heroTargets = [...headingTargets, intro, action, image];
+        const restoreHeading = () => {
+          if (!split) return;
+          split.revert();
+          split = null;
+          if (originalLabel === null) headline.removeAttribute('aria-label');
+          else headline.setAttribute('aria-label', originalLabel);
+        };
+        cleanups.push(restoreHeading);
         const entrance = gsap.timeline({
           id: 'malie-hero-entrance',
           defaults: { duration: mobile ? 0.5 : 0.7, ease: 'power3.out' },
           onStart: () => heroTargets.forEach(el => el.classList.add('motion-active')),
-          onComplete: () => heroTargets.forEach(finishLayer)
+          onComplete: () => {
+            heroTargets.forEach(finishLayer);
+            restoreHeading();
+          }
         });
         entrance.addLabel('scene', 0).addLabel('words', 0.06)
           .fromTo(image, { scale: mobile ? 1.012 : 1.025 }, {
             scale: 1, duration: mobile ? 0.75 : 1.05,
             ease: 'power2.out', clearProps: 'transform'
           }, 'scene')
-          .fromTo(headline, { y: mobile ? 12 : 22, opacity: 0.55 }, {
-            y: 0, opacity: 1, clearProps: 'transform,opacity'
+          .fromTo(headingTargets, { y: mobile ? 9 : 18, opacity: 0.55 }, {
+            y: 0, opacity: 1, duration: mobile ? 0.44 : 0.58,
+            stagger: mobile ? 0.03 : 0.055, clearProps: 'transform,opacity'
           }, 'words')
           .fromTo(intro, { y: mobile ? 8 : 14, opacity: 0.65 }, {
             y: 0, opacity: 1, clearProps: 'transform,opacity'

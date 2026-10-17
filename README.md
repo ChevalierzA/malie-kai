@@ -6,6 +6,9 @@ English brand showcase built with HTML, CSS and JavaScript. Serve `dist/` with a
 
 Run `python -m http.server 52188 --directory dist` and open `http://localhost:52188`.
 
+For the local SplitText before/after review, run `node tools/preview-splittext.mjs`
+and open `http://127.0.0.1:52190/`. See `docs/SPLITTEXT.md` for scope and verification.
+
 ## Editing
 
 - `data/products.json` contains the six product names, descriptions and image references.
