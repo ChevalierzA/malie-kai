@@ -90,3 +90,13 @@
   .story-note h3{font-size:28px}
   .story-link{gap:8px;font-size:13px}
 }
+
+/* Motion owns only these outer layers; photo hover and button-arrow transforms stay in CSS. */
+.hero-picture{overflow:hidden}
+.memory-photo img{aspect-ratio:auto 1122 / 1402}
+.memory-4 img,.memory-6 img{aspect-ratio:auto 1024 / 1536}
+.motion-active{will-change:transform,opacity}
+@media(prefers-reduced-motion:reduce){
+  .hero .button:hover svg{transform:none}
+  .memory:is(:hover,:focus-visible) .memory-photo{transform:rotate(var(--rotation))}
+}

@@ -1,0 +1,7 @@
+{
+  "version": "3.15.0",
+  "source": "https://registry.npmjs.org/gsap/-/gsap-3.15.0.tgz",
+  "license": "https://gsap.com/standard-license",
+  "files": ["gsap.min.js", "ScrollTrigger.min.js"],
+  "usage": "Unmodified distribution files with original copyright/license banners. Only loaded on homepage. No React runtime or React Bits code."
+}
