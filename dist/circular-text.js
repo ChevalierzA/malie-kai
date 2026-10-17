@@ -10,7 +10,6 @@
   document.querySelectorAll('.circular-text').forEach(root => {
     const ring = root.querySelector('.circular-text__ring');
     const tilt = root.querySelector('.circular-text__tilt');
-    const pause = root.parentElement.querySelector('.circular-text__pause');
     const letters = [...ring.querySelectorAll('.circular-text__letter')];
     const copies = Number(root.dataset.repeat);
     const count = letters.length / copies;
@@ -18,7 +17,7 @@
     const maxTilt = Number(root.dataset.hoverTilt);
     let angle = 0, speed = 1, scale = 1, tiltX = 0, tiltY = 0;
     let targetX = 0, targetY = 0, fling = 0, hover = false, focused = false;
-    let paused = false, visible = false, pageActive = true, raf = 0, lastTime = 0;
+    let visible = false, pageActive = true, raf = 0, lastTime = 0;
     let drag = null, suppressClickUntil = 0;
 
     const layout = () => {
@@ -52,7 +51,7 @@
       if (reduceMotion.matches) { syncMotion(); return; }
       const dt = lastTime ? Math.min((time - lastTime) / 1000, 0.05) : 1 / 60;
       lastTime = time;
-      const moving = !paused && !focused;
+      const moving = !focused;
       const excited = moving && hover;
       speed = damp(speed, excited ? 20 : 1, 5, dt);
       scale = damp(scale, (excited ? 0.8 : 1) * (drag?.moved ? 0.96 : 1), 16, dt);
@@ -83,7 +82,6 @@
       resetInteraction();
       speed = scale = 1;
       tiltX = tiltY = 0;
-      pause.hidden = reduceMotion.matches;
       render();
       start();
     };
@@ -152,7 +150,7 @@
         const elapsed = e.timeStamp - time;
         const recent = e.timeStamp - drag.samples.at(-1)[0] < 80;
         const velocity = elapsed > 0 && recent ? (drag.travel - travel) / elapsed * 1000 : 0;
-        fling = cancelled || reduceMotion.matches || paused ? 0 : clamp(velocity, -1440, 1440) - cruise * speed;
+        fling = cancelled || reduceMotion.matches ? 0 : clamp(velocity, -1440, 1440) - cruise * speed;
       }
       const id = drag.id;
       drag = null;
@@ -169,14 +167,6 @@
     root.addEventListener('dragstart', e => e.preventDefault());
     root.addEventListener('focus', () => { focused = root.matches(':focus-visible'); start(); });
     root.addEventListener('blur', () => { focused = false; start(); });
-    pause.addEventListener('click', () => {
-      paused = !paused;
-      fling = 0;
-      pause.toggleAttribute('data-paused', paused);
-      pause.setAttribute('aria-label', `${paused ? 'Resume' : 'Pause'} logo animation`);
-      pause.title = pause.getAttribute('aria-label');
-      start();
-    });
 
     new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;

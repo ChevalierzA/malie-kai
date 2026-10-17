@@ -22,6 +22,11 @@
 .memory-photo{border-radius:var(--photo-radius);overflow:hidden}
 .hero p{color:var(--photo-ink)}
 .site-header,.site-footer{background:#f7f4ef}
+.footer-contact{margin-left:auto;min-width:0;color:var(--ink)}
+.footer-contact h2{font-family:var(--display);font-size:25px;line-height:1.25;font-weight:400;margin:0 0 6px}
+.footer-contact address{display:flex;flex-direction:column;align-items:flex-start;font-style:normal}
+.footer-contact a{display:inline-flex;align-items:center;min-height:44px;font-size:14px;line-height:1.5;text-decoration:underline;text-underline-offset:4px;overflow-wrap:anywhere;max-width:100%}
+@media(max-width:700px){.footer-contact{margin:0;text-align:center}.footer-contact address{align-items:center}}
 .album h2{font-size:clamp(32px,4.4vw,68px);padding-top:clamp(70px,11vw,170px)}
 .memory figcaption{font-family:var(--display);font-size:clamp(20px,2.1vw,32px);line-height:1.2;text-align:left;padding-left:12px}
 

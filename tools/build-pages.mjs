@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 const root = path.resolve(import.meta.dirname, '..');
 const products = JSON.parse(await fs.readFile(path.join(root, 'data/products.json'), 'utf8'));
 const dist = path.join(root, 'dist');
-const assetVersions = Object.fromEntries(await Promise.all(['styles.css','home-hero.css','app.js','collection.css','collection.js','fade-content.js','memories-book.css','memories-book.js','ocean-expand.css','ocean-expand.js'].map(async file =>
+const assetVersions = Object.fromEntries(await Promise.all(['styles.css','home-hero.css','app.js','collection.css','collection.js','circular-text.css','circular-text.js','fade-content.js','memories-book.css','memories-book.js','ocean-expand.css','ocean-expand.js'].map(async file =>
  [file, createHash('sha256').update(await fs.readFile(path.join(dist,file))).digest('hex').slice(0,12)]
 )));
 const versionAssets = html => html.replace(/((?:src|href)=")([^"]+)(")/g, (match, start, url, end) => {
@@ -21,7 +21,7 @@ function circularLogo(home) {
  const glyphs = Array.from(text);
  // A visible static ring also works before JavaScript or when it is unavailable.
  const letters = Array.from({length:2}, (_, copy) => glyphs.map((letter, i) => `<span class="circular-text__letter" style="transform:rotate(${-110 + copy * 180 + i * 19}deg)"><span>${letter === ' ' ? '&nbsp;' : letter}</span></span>`).join('')).join('');
- return `<div class="footer-brand"><a class="circular-text" href="${home || '#top'}" aria-label="Malie Kai home" draggable="false" data-spin-duration="8" data-hover-tilt="30" data-letter-spacing="0.15" data-start-angle="-110" data-repeat="2"><span class="circular-text__tilt" aria-hidden="true"><span class="circular-text__line"></span><span class="circular-text__ring">${letters}</span></span></a><button class="circular-text__pause" type="button" aria-label="Pause logo animation" title="Pause logo animation" hidden><svg class="pause-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 7v10M15 7v10"/></svg><svg class="play-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m9 6 9 6-9 6Z"/></svg></button></div>`;
+ return `<div class="footer-brand"><a class="circular-text" href="${home || '#top'}" aria-label="Malie Kai home" draggable="false" data-spin-duration="8" data-hover-tilt="30" data-letter-spacing="0.15" data-start-angle="-110" data-repeat="2"><span class="circular-text__tilt" aria-hidden="true"><span class="circular-text__line"></span><span class="circular-text__ring">${letters}</span><span class="circular-text__center">${arrow}</span></span></a></div>`;
 }
 function head(title, description, prefix='', motion=false) {
  const storyMotion = motion ? '<link rel="stylesheet" href="home-hero.css"><link rel="stylesheet" href="memories-book.css"><script src="memories-book.js" defer></script><link rel="stylesheet" href="ocean-expand.css"><script src="ocean-expand.js" defer></script>' : '';
@@ -37,13 +37,14 @@ function header(prefix='', home='', staggered=false, frame='') {
  return `<a class="skip-link" href="#main">Skip to content</a><header class="site-header"><a class="brand" href="${home || '#top'}" aria-label="Malie Kai home">${logo(prefix)}</a><button class="menu-toggle" type="button" aria-controls="primary-nav" aria-expanded="false"><span>Menu</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg></button><nav id="primary-nav" class="primary-nav" aria-label="Main navigation"><a href="${home}${frame ? '?frame='+frame : ''}#collection">The collection</a><a href="${home}#story">Made for memories</a><a href="${home}#ocean">Our ocean promise</a></nav></header>`;
 }
 function footer(prefix='', home='', frame='') {
- return `<footer id="footer" class="site-footer">${circularLogo(home)}<nav aria-label="Footer navigation"><a href="${home}${frame ? '?frame='+frame : ''}#collection">The collection</a><a href="${home}#story">Made for memories</a><a href="${home}#ocean">Our ocean promise</a></nav><small>© 2026 Malie Kai</small></footer>`;
+ return `<footer id="footer" class="site-footer">${circularLogo(home)}<div class="footer-contact" aria-labelledby="footer-contact-heading"><h2 id="footer-contact-heading">Contact us</h2><address><a href="mailto:evelynzhang@maliekai.net">evelynzhang@maliekai.net</a><a href="mailto:Zhuzhuo@maliekai.net">Zhuzhuo@maliekai.net</a></address></div><small>© 2026 Malie Kai</small></footer>`;
 }
 function productImage(p, prefix='', sizes='(max-width: 600px) 43vw, 24vw', eager=false) {
  return `<img src="${prefix}assets/images/${p.image}-800.webp" srcset="${prefix}assets/images/${p.image}-480.webp 480w, ${prefix}assets/images/${p.image}-800.webp 800w, ${prefix}assets/images/${p.image}-${p.maxWidth}.webp ${p.maxWidth}w" sizes="${sizes}" width="${p.width}" height="${p.height}" alt="${esc(p.alt)}" loading="${eager ? 'eager' : 'lazy'}" decoding="async">`;
 }
 function galleryPanel(p, i) {
- return `<li class="ag-panel" data-frame="${p.slug}"><div class="ag-media">${productImage(p,'','(max-width: 700px) 88vw, 38vw')}</div><button class="ag-toggle" type="button" aria-label="Show ${esc(p.name)} frame" aria-controls="gallery-caption-${i}"><span class="ag-closed-label" aria-hidden="true">${p.name}</span></button><div class="ag-caption" id="gallery-caption-${i}"><h3>${p.name}</h3><a href="frames/${p.slug}.html" aria-label="Explore ${esc(p.name)}">Explore ${arrow}</a></div></li>`;
+ const label = p.slug === 'dinosaur' ? 'Customize' : p.name;
+ return `<li class="ag-panel" data-frame="${p.slug}"><div class="ag-media">${productImage(p,'','(max-width: 700px) 88vw, 38vw')}</div><button class="ag-toggle" type="button" aria-label="Show ${esc(label)} frame" aria-controls="gallery-caption-${i}"><span class="ag-closed-label" aria-hidden="true">${label}</span></button><div class="ag-caption" id="gallery-caption-${i}"><h3>${label}</h3><a href="frames/${p.slug}.html" aria-label="Explore ${esc(label)}">Explore ${arrow}</a></div></li>`;
 }
 const story = `<section id="story" class="memories" aria-label="Made for memories">
   <div class="memory-book" data-mode="book" data-variant="matte" data-open-on="hover">
