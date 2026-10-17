@@ -119,7 +119,7 @@
     // The story photograph stays sharp; story-delight owns its five SVG highlights.
     add('.story-note', true);
     add('.story-composition figcaption');
-    add('.ocean-copy', true);
+    // Ocean copy and media have a single owner in ocean-expand.js.
     add('.site-footer', true);
     add('.frame-image img');
     add('.frame-copy', true);
