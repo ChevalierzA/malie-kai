@@ -116,7 +116,7 @@
     add('.collection-heading', true);
     add('.accordion-gallery');
     add('.story-intro', true);
-    add('.story-photo img');
+    // The story photograph stays sharp; story-delight owns its five SVG highlights.
     add('.story-note', true);
     add('.story-composition figcaption');
     add('.ocean-copy', true);
