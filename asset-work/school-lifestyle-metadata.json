@@ -1,0 +1,42 @@
+{
+  "createdAt": "2026-10-17T01:17:07.455Z",
+  "tool": "built-in image_gen.imagegen",
+  "operation": "precise-object-edit",
+  "width": 1122,
+  "height": 1402,
+  "requestedAspectRatio": "4:5 portrait",
+  "transparentBackground": false,
+  "styleReference": "C:/Users/Administrator/Documents/ChatGPT/web v2/.impeccable/mocks/revision-3/collection-album.png",
+  "provenance": {
+    "embedded": true,
+    "method": "impeccable.exe embed-prompt <png> --prompt-file <txt>",
+    "format": "PNG tEXt"
+  },
+  "limitations": [
+    "Generative photographic rendering; small wood-grain, surface and perspective details may differ from the source sheet. Output is 1122 x 1402, approximately 4:5."
+  ],
+  "asset": "C:/Users/Administrator/Documents/ChatGPT/web v2/malie-kai/asset-work/school-lifestyle.png",
+  "originalSource": "C:/Users/Administrator/Documents/ChatGPT/web v2/malie-kai/source-assets/FirstDaySchool.webp",
+  "finalPromptFile": "C:/Users/Administrator/Documents/ChatGPT/web v2/malie-kai/asset-work/school-lifestyle-prompt.txt",
+  "finalPrompt": "Use case: precise-object-edit\nAsset type: standalone portrait 4:5 lifestyle product photograph for the approved Malie Kai website.\nInput images: Image 1 (FirstDaySchool.webp) is the edit target and authoritative product design. Image 2 (collection-album.png) is only a reference for warm ivory room atmosphere, wooden table, soft natural window light, and photographic styling. Do not copy product errors or layout from Image 2.\nPrimary request: extract the exact COMPLETE schoolhouse photo-frame product shown in the large central front-view photograph in Image 1, and photograph it standing on a warm wooden table in a softly lit warm ivory family room. Remove only surrounding technical-sheet headings, paragraphs, icons, badges, diagrams, measurements, duplicate details, and separate panels. Output ONE portrait photograph, not a collage or webpage.\nComposition/framing: 4:5 portrait canvas. Entire product centered with comfortable visible background around every edge and table below. Straight-on front view with minimal perspective. Do not crop the rooftop, bell tower, star, pencil cup, foliage, book stack or full wooden base. Preserve original proportions and silhouette.\nProduct invariants: preserve exactly the same layered natural-wood schoolhouse with red roof, gold bell, red apple over book stack at left, golden star at right, foliage, globe, pencil cup, school bus, standing blackboard, blue backpack with gold star, notebook and books, and wooden base. Exactly FIVE rectangular photo openings in the original arrangement: three across the upper row labeled 2026, 2027, 2028, then two in the lower row labeled 2029 and 2030. Preserve their pale neutral placeholder inserts and embedded “4 × 6” text; no new photographs or people.\nText invariants: preserve exact product lettering and positions from Image 1: “First Day of School Memories”, “ALEX”, “2026”, “2027”, “2028”, “2029”, “2030”; left book spines “LEARN”, “GROW”, “BELONG”, “BRIGHTER”; star “BIG THINGS AHEAD”; cup “ABC”; bus “SCHOOL BUS”; blackboard “Kind”, “Brave”, “Curious”, “Capable”, “You Got This!” with the heart beneath; notebook “GOOD STUDENTS BRIGHT FUTURES”. Do not change wording, duplicate years, or add claims.\nScene/backdrop: softly blurred warm ivory family room with soft natural window light and a warm wooden tabletop. Subtle realistic contact shadows and rich tactile wood texture. Match the approved image's quiet warm photographic mood.\nConstraints: change only the surrounding sheet into the room/table environment and adjust coherent lighting. Preserve the exact complete product design and all decorative parts; do not redesign, simplify, merge, rearrange, invent or remove product parts. No external text, claims, captions, measurements, watermark, graphic badge, collage border, children, hands, extra products or extra photographs.\nCritical framing: leave at least 8% clear background margin at left and right and at least 7% above the roof and below the base. Every product edge must be wholly inside the canvas.",
+  "selectedGeneratedPath": "C:/Users/Administrator/.codex/generated_images/01a1476a-1e71-7cb0-bc1e-dfe1a6657031/exec-debf4f2c-2e99-46d5-9bac-f21b5077c3e5.png",
+  "sha256": "BDCB2A3C32171EA08693AC8DEC416D18E7EBE0CD11DC7D86611BCD74472F8A46",
+  "bytes": 2170898,
+  "visualQA": {
+    "completeSilhouetteVisible": true,
+    "fiveOpenings": true,
+    "yearSequence": [
+      "2026",
+      "2027",
+      "2028",
+      "2029",
+      "2030"
+    ],
+    "name": "ALEX",
+    "embeddedProductLetteringChecked": true,
+    "surroundingTechnicalSheetRemoved": true,
+    "noInsertedPhotographs": true,
+    "scene": "Warm ivory family room, wooden table, soft window light"
+  },
+  "selectionNotes": "Selected first school result after visual inspection of roof, full base, five openings and all embedded words."
+}
