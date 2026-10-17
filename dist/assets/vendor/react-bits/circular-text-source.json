@@ -1,0 +1,8 @@
+{
+  "component": "CircularText",
+  "author": "David Haz",
+  "source": "https://reactbits.dev/text-animations/circular-text",
+  "sourceForm": "Full JavaScript + CSS source supplied by the user on 2026-10-17",
+  "license": "LICENSE.md",
+  "usage": "Native adaptation in circular-text.js and circular-text.css. Preserves natural glyph spacing, clockwise rotation, goBonkers hover, pointer tilt, dragging and inertia without adding React or Motion. Uses brand typography/color, a pause control, vertical touch scrolling, reduced motion and offscreen/hidden-tab suspension."
+}
