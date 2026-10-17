@@ -1,0 +1,8 @@
+{
+  "component": "StaggeredMenu",
+  "author": "David Haz",
+  "source": "https://reactbits.dev/components/staggered-menu",
+  "sourceForm": "Full JavaScript + CSS source supplied by the user on 2026-10-17",
+  "license": "LICENSE.md",
+  "usage": "Native GSAP adaptation for homepage navigation. Retains staggered color layers, masked item entrance, rotating plus/close icon and rolling toggle text. Uses existing fonts, forest/sage/cream colors, native modal focus behavior, reduced motion, and fallback navigation. React is not required."
+}

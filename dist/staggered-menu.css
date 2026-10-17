@@ -1,0 +1,99 @@
+/* React Bits StaggeredMenu, adapted to the existing Malie Kai palette and type. */
+html.sm-modal-open, .sm-modal-open body { overflow: hidden; }
+.sm-modal-open body { width: calc(100% - var(--sm-scrollbar-width, 0px)); }
+.sm-header.sm-ready .sm-fallback { display: none; }
+.sm-trigger, .sm-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+  width: 90px;
+  min-height: 44px;
+  padding: 8px 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: 400 16px/1.25 var(--body);
+  cursor: pointer;
+}
+.sm-trigger[hidden] { display: none; }
+.sm-trigger:hover > span:first-child { text-decoration: underline; text-underline-offset: .3em; }
+.sm-icon { position: relative; display: block; width: 16px; height: 16px; flex: none; }
+.sm-icon > span { position: absolute; left: 0; top: 7px; width: 16px; height: 2px; background: currentColor; }
+.sm-icon > span:last-child { transform: rotate(90deg); }
+.sm-dialog {
+  --sm-forest: #243f34;
+  --sm-sage: #c6cfbd;
+  --sm-moss: #64715e;
+  --sm-accent: #e2c38c;
+  --sm-panel-width: min(590px, 54vw);
+  position: fixed;
+  inset: 0;
+  width: var(--sm-viewport-width, 100vw);
+  height: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--white);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+.sm-dialog:not([open]) { display: none; }
+.sm-dialog::backdrop { background: transparent; }
+.sm-scrim { position: absolute; inset: 0; background: #18312666; opacity: 0; }
+.sm-panel, .sm-prelayers { position: absolute; top: 0; right: 0; width: var(--sm-panel-width); height: 100%; }
+.sm-prelayers { pointer-events: none; }
+.sm-prelayer { position: absolute; inset: 0; background: var(--sm-sage); }
+.sm-prelayer:last-child { background: var(--sm-moss); }
+.sm-panel {
+  display: flex;
+  align-items: flex-start;
+  padding: clamp(132px, 24vh, 220px) clamp(28px, 4.2vw, 64px) max(40px, env(safe-area-inset-bottom));
+  background: var(--sm-forest);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: var(--sm-sage) var(--sm-forest);
+}
+.sm-panel nav { width: 100%; }
+.sm-panel-list { display: flex; flex-direction: column; gap: 30px; margin: 0; padding: 0; list-style: none; }
+.sm-panel-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 56px;
+  font: 400 clamp(36px, 4vw, 58px)/1.12 var(--display);
+  letter-spacing: -.035em;
+  color: var(--white);
+  transition: color .18s ease;
+}
+.sm-panel-item:hover { color: var(--sm-accent); text-decoration: none; }
+.sm-panel-item svg { width: 24px; height: 24px; }
+.sm-label-mask { display: block; overflow: hidden; padding: .12em 0; }
+.sm-panel-itemLabel { display: block; transform-origin: left bottom; }
+.sm-close { position: absolute; right: var(--sm-toggle-right, 6%); top: var(--sm-toggle-top, 20px); color: var(--white); }
+.sm-toggle-textWrap { display: block; width: 3.3em; height: 1.25em; overflow: hidden; text-align: right; }
+.sm-toggle-textInner { display: flex; flex-direction: column; }
+.sm-toggle-textInner > span { display: block; height: 1.25em; flex: none; }
+.sm-dialog :is(a, button):focus-visible { outline-color: var(--sm-accent); outline-offset: 7px; }
+.sm-dialog::selection { background: var(--sm-accent); color: var(--sm-forest); }
+.sm-animating :is(.sm-prelayer, .sm-panel, .sm-panel-itemLabel, .sm-icon, .sm-toggle-textInner) { will-change: transform; }
+@media (max-width: 700px) {
+  .sm-dialog { --sm-panel-width: 100%; }
+  .sm-panel { padding: max(132px, 20vh) 8% max(40px, env(safe-area-inset-bottom)); }
+  .sm-panel-list { gap: 28px; }
+  .sm-panel-item { font-size: clamp(34px, 9.7vw, 48px); }
+  .sm-trigger, .sm-close { font-size: 15px; }
+}
+@media (max-height: 500px) {
+  .sm-panel { padding-top: 88px; padding-bottom: 28px; }
+  .sm-panel-list { gap: 14px; }
+  .sm-panel-item { font-size: 32px; min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sm-panel-item { transition: none; }
+}
