@@ -1,0 +1,11 @@
+{
+  "component": "FadeContent",
+  "variant": "JavaScript + CSS",
+  "upstream": "https://reactbits.dev/animations/fade-content",
+  "source": "User-supplied component source and focus usage example, 2026-10-17",
+  "license": "See LICENSE.md in this directory",
+  "adaptation": "Vanilla GSAP and ScrollTrigger; no React runtime",
+  "configuration": { "effect": "focus", "duration": 2, "ease": "power2.out", "stagger": 0.1, "threshold": 0.1, "once": true },
+  "mobile": "6px starting blur instead of 12px; same duration and stagger",
+  "exclusions": "Menu, interactive gallery internals and logo spin retain their existing animation ownership; large background images stay clear."
+}

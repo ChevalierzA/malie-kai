@@ -61,28 +61,31 @@
         cleanups.push(restoreHeading);
         const entrance = gsap.timeline({
           id: 'malie-hero-entrance',
-          defaults: { duration: mobile ? 0.5 : 0.7, ease: 'power3.out' },
+          defaults: { duration: 2, ease: 'power2.out' },
           onStart: () => heroTargets.forEach(el => el.classList.add('motion-active')),
           onComplete: () => {
+            gsap.set(heroTargets, { clearProps: 'transform,opacity,filter' });
             heroTargets.forEach(finishLayer);
             restoreHeading();
           }
         });
-        entrance.addLabel('scene', 0).addLabel('words', 0.06)
+        entrance.addLabel('scene', 0).addLabel('words', 0.1)
           .fromTo(image, { scale: mobile ? 1.012 : 1.025 }, {
-            scale: 1, duration: mobile ? 0.75 : 1.05,
+            scale: 1, duration: 2,
             ease: 'power2.out', clearProps: 'transform'
           }, 'scene')
-          .fromTo(headingTargets, { y: mobile ? 9 : 18, opacity: 0.55 }, {
-            y: 0, opacity: 1, duration: mobile ? 0.44 : 0.58,
-            stagger: mobile ? 0.03 : 0.055, clearProps: 'transform,opacity'
+          .fromTo(headingTargets, { opacity: 0 }, {
+            opacity: 1, duration: 1.2, stagger: 0.1
           }, 'words')
-          .fromTo(intro, { y: mobile ? 8 : 14, opacity: 0.65 }, {
-            y: 0, opacity: 1, clearProps: 'transform,opacity'
-          }, 'words+=0.1')
-          .fromTo(action, { y: mobile ? 6 : 10, opacity: 0.75 }, {
-            y: 0, opacity: 1, clearProps: 'transform,opacity'
-          }, 'words+=0.18');
+          .fromTo(headingTargets, { filter: `blur(${mobile ? 6 : 12}px)`, scale: 0.97 }, {
+            filter: 'blur(0px)', scale: 1, stagger: 0.1
+          }, 'words')
+          .fromTo([intro, action], { opacity: 0 }, {
+            opacity: 1, duration: 1.2, stagger: 0.1
+          }, 'words+=0.3')
+          .fromTo([intro, action], { filter: `blur(${mobile ? 6 : 12}px)`, scale: 0.97 }, {
+            filter: 'blur(0px)', scale: 1, stagger: 0.1
+          }, 'words+=0.3');
         activeTimelines.push(entrance);
         const finishEntrance = () => entrance.progress(1);
         action.addEventListener('focus', finishEntrance);

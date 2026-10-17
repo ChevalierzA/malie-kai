@@ -69,7 +69,8 @@
       });
 
       const measure = () => {
-        const width = root.getBoundingClientRect().width;
+        // Read layout width, not the temporary scale used by the focus reveal.
+        const width = parseFloat(getComputedStyle(root).width);
         if (!width || Math.abs(width - lastWidth) < 0.5) return;
         lastWidth = width;
         const gap = mobile ? settings.mobileGap : settings.gap;
@@ -123,7 +124,9 @@
         observer.disconnect();
         cleanups.forEach(cleanup => cleanup());
         root.classList.remove('ag-enhanced');
-        root.removeAttribute('style');
+        // Only clear properties owned by the gallery; the reveal owns its layer.
+        ['height', '--ag-gap', '--ag-radius', '--ag-media-width', '--ag-media-height']
+          .forEach(property => root.style.removeProperty(property));
         panels.forEach((panel, index) => {
           panel.classList.remove('ag-selected');
           buttons[index].removeAttribute('aria-expanded');
