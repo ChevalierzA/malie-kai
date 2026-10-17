@@ -6,6 +6,7 @@ colors:
   chrome: "#f7f4ef"
   ink: "#445443"
   photo-ink: "#263433"
+  story-green: "#243f34"
   muted: "#64715e"
   green: "#475746"
   green-hover: "#354732"
@@ -24,9 +25,9 @@ typography:
     letterSpacing: "-0.035em"
   headline:
     fontFamily: "Alike, Georgia, serif"
-    fontSize: "clamp(54px, 7.8vw, 120px)"
+    fontSize: "clamp(40px, 4.4vw, 68px)"
     fontWeight: 400
-    lineHeight: 1.04
+    lineHeight: 1.08
     letterSpacing: "-0.035em"
   title:
     fontFamily: "Alike, Georgia, serif"
@@ -117,14 +118,14 @@ components:
 
 Malie Kai presents keepsake frames as photographs collected over time. Warm paper, muted green lettering, generous space, and slightly turned photographs make the site feel personal and considered. Product photographs supply the strongest color and material detail; the interface remains quiet around them.
 
-Expressive serif headings and captions give the album its voice. Plain sans serif navigation and prose keep it easy to read. The original supplied logo remains the identity asset. The story composition joins text and photography through a controlled heading overlap, while preserving a clear paper surface for the paragraph.
+Expressive serif headings and captions give the album its voice. Plain sans serif navigation and prose keep it easy to read. The original supplied logo remains the identity asset. The story composition joins a landscape dinosaur photograph to an overlapping deep-green editorial note beneath an open introductory row.
 
 **Key Characteristics:**
 
 - Warm paper with a subtly deeper header and footer.
 - Alike headings and album captions paired with Manrope prose and controls.
 - Photographs at their natural proportions, with rounded corners and light rotation within an open album grid.
-- A story heading that crosses the photograph edge without placing the body copy over it.
+- A landscape story photograph joined to a deep-green note; the overlap stays in background space.
 - Small, purposeful hover responses and visible keyboard focus.
 
 This is a scan of the implemented site, not a pre-build direction. The authoritative visual source is [the final stylesheet](malie-kai/dist/styles.css), including its last responsive overrides. [The page generator](malie-kai/tools/build-pages.mjs) supplies the shared component markup. Reviewed desktop and mobile captures under `.impeccable/review/` corroborate the composition; the source includes the later narrow-header height fix and user-requested album corner refinement.
@@ -158,14 +159,14 @@ The ocean section also uses a dark blue photographic fallback and a directional 
 **Display Font:** Alike, with Georgia and serif fallbacks.  
 **Body Font:** Manrope, with Arial and sans serif fallbacks.
 
-Both families are self-hosted WOFF2 files with swap loading. The shipped Alike face is regular (400); the emphasized story word uses CSS italic without a separately shipped italic font file. Do not describe that as a separate font asset.
+Both families are self-hosted WOFF2 files with swap loading. The shipped Alike face is regular (400), used for the story headline and editorial note without synthetic italic.
 
 The pairing gives headings and product captions an album-like character while keeping instructions and navigation direct. There is no separate uppercase eyebrow, badge, or mono-label system.
 
 ### Hierarchy
 
 - **Display** is the Christmas hero heading. Its desktop three-line arrangement uses the frontmatter display role; at the narrowest breakpoint, it reflows above the photograph with a slightly looser line height.
-- **Headline** is the integrated story title. Its final word is italic and deliberately reaches across the image boundary.
+- **Headline** introduces the story in two lines above the photograph: “The same occasion. A new memory.”
 - **Title** is the collection heading. The ocean and product-page headings are contextual Alike variants, not a second type family.
 - **Caption** labels each linked album photograph in left-aligned Alike. The final cascade replaces the earlier small, centered sans serif captions.
 - **Body** is Manrope with comfortable line spacing. Product-page prose is constrained to (34ch) on wide layouts and (42ch) on narrow layouts; story prose has its own responsive width.
@@ -181,20 +182,20 @@ The album uses a twelve-column grid within a (1350px) maximum width. Its heading
 
 The homepage hero is a full-width photographic composition above (600px), with live HTML copy aligned on its left. At (600px) and below, the copy becomes a separate paper block before a portrait image with a (2:3) container. The full collection remains its own section; the Christmas-only hero is a homepage decision rather than a restriction on other surfaces.
 
-The story is a layered composition inside a (1800px) maximum width. On desktop, the image begins at (36%) of the section width, while the paragraph occupies (27%) from a left inset of (8.2%); this leaves the paragraph entirely on paper. At (700px) and below, the image begins (96px) beneath the section top and (12%) from the left. The heading becomes three lines, with italic “yours.” crossing the photo edge. The paragraph is positioned below the photograph with (6%) side margins and (88%) width, rather than beside or over the image.
+The story uses an (88%) wide, (1350px) maximum-width container. The introduction pairs a serif heading with short occasion copy. A 12-column grid places the photograph in columns 1–9 and the deep-green note in columns 9–12, producing an (8.33%) overlap on background space. At (800px) and below, the intro stacks and the note sits (24px) into the photograph’s lower edge with a (24px) left inset. At (400px) and below, both are reduced to (16px). The caption follows the full composition on narrow screens. Content stays in normal flow; no fixed section height or absolute text positions are used.
 
 At (700px) and below, the header wraps and has no maximum height. JavaScript progressively adds a menu toggle. When opened, its links form a vertical list with targets at least (44px) tall. Without JavaScript, the navigation remains visible. The footer stacks and centers its contents. Product detail pages switch from a two-column image-and-copy layout to one column.
 
 ## Elevation & Depth
 
-Most surfaces are flat. Warm tonal changes, photographic lighting, image scale, and the story overlap provide depth. Only the album photographs use soft drop shadows. Their slight rotations straighten and lift on hover or keyboard focus; the captions remain visible in every state.
+Most surfaces are flat. Warm tonal changes, photographic lighting, image scale, and the story overlap provide depth. Album photographs use soft drop shadows; the story photograph gains a restrained shadow during its fine-pointer depth feedback. Their slight rotations straighten and lift on hover or keyboard focus; the captions remain visible in every state.
 
 ### Shadow Vocabulary
 
 - **Album at rest** (`0 10px 24px #39492e13`): a light photographic lift.
 - **Album engaged** (`0 18px 28px #39492e22`): the soft shadow accompanying a (6px) upward translation.
 
-The photo transition lasts (650ms) using the shared ease curve. The primary button darkens over (200ms); its arrow shifts right by (4px) over (400ms). Reduced-motion preference removes transitions and animations and disables smooth scrolling.
+The photo transition lasts (650ms) using the shared ease curve. The primary button darkens over (200ms); its arrow shifts right by (4px) over (400ms). The story photograph uses a bounded 1.2-degree perspective tilt and soft shadow on hover or link focus, only on fine-pointer devices with no reduced-motion preference. Text remains stationary. Reduced-motion preference removes transitions and animations, omits the story transform, and disables smooth scrolling.
 
 **The Quiet Depth Rule.** Reserve interface shadows for the album photographs; let the photographs and tonal surfaces establish the rest of the depth.
 
@@ -224,9 +225,9 @@ The detail-page full-image link is underlined Manrope with a small diagonal arro
 
 ### Integrated story
 
-The heading and photograph form one composition. The italic word is the hinge between them, while the paragraph remains in a readable paper area. On narrow screens, preserve the three-line heading, controlled edge crossing, and prose below the image.
+A two-column introductory row leads into a landscape photograph and an overlapping deep-green note. The note describes the dinosaur design’s five photo spaces and links to its detail page. A caption identifies the scene as a concept and Leo as an example name. On narrow screens, stack the introduction and place the note slightly over the photograph’s lower background edge, then show the caption.
 
-**The Readable Overlap Rule.** In the story component, let the heading cross the photo edge while keeping the paragraph on paper.
+**The Readable Overlap Rule.** Overlap the editorial note with the photograph’s background, keeping every product opening visible and all prose on an opaque surface.
 
 ### Ocean photograph and footer
 
@@ -243,7 +244,7 @@ The ocean section uses the supplied Hawaii image with cream text and a dark over
 | Album corner radius and clipping | `malie-kai/dist/styles.css:21–22`, narrow override at `30` |
 | Natural image proportions and final serif captions | `malie-kai/dist/styles.css:16`, `26`, `35` |
 | Collection heading in final cascade | `malie-kai/dist/styles.css:25`, `34`, `40` |
-| Story composition and final paragraph measure | `malie-kai/dist/styles.css:8`, `27`, `36–40` |
+| Story composition and responsive note | `malie-kai/dist/styles.css`, “Our story” block; `malie-kai/tools/build-pages.mjs`, story template |
 | Navigation, logo framing, and uncapped narrow header | `malie-kai/dist/styles.css:5`, `13`, `16–17`, `31–33` |
 | Ocean, footer, and detail pages | `malie-kai/dist/styles.css:9–10`, `12–14` |
 | Reduced motion | `malie-kai/dist/styles.css:15` |
@@ -259,7 +260,7 @@ The sidecar contains self-contained examples of implemented controls and a real 
 - **Do** use the final light paper for content and the warmer ivory for the header and footer.
 - **Do** keep album captions in Alike, left aligned, and visible before interaction.
 - **Do** preserve natural product-photo proportions, responsive rounded corners, and the album's varied offsets.
-- **Do** preserve the story heading's controlled overlap while keeping its paragraph on paper.
+- **Do** preserve the story photograph/note overlap, complete product silhouette, and readable solid text surface.
 - **Do** maintain visible keyboard focus, vertical narrow navigation, and reduced-motion behavior.
 
 ### Don't:

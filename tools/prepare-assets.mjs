@@ -17,6 +17,7 @@ const entries = [
  ['ocean','source-assets/Hawaii.webp',[800,1024]],
  ['hero','asset-work/hero-scene.png',[800,1280,1630],'asset-work/hero-scene.prompt.txt'],
  ['story','asset-work/story-scene.png',[640,1000,1286],'asset-work/story-scene.prompt.txt'],
+ ['story-editorial','asset-work/story-editorial.png',[640,1000,1536],'asset-work/story-editorial.prompt.txt'],
  ['dinosaur','asset-work/dinosaur-lifestyle.png',[480,800,1024],'asset-work/dinosaur-lifestyle-prompt.txt'],
  ['school','asset-work/school-lifestyle.png',[480,800,1024],'asset-work/school-lifestyle-prompt.txt']
 ];

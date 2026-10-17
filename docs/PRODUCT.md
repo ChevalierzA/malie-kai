@@ -35,3 +35,5 @@ Story-specific follow-up: the user finds the simplified story too rigid, with im
 Implementation authorization: after reviewing the integrated story revision, the user said “开始写页面，然后进行优化吧”. Proceed with the approved composite direction, real text and navigation, responsive optimization, and functional product detail destinations. The earlier mockup-only pause no longer applies.
 
 Album detail confirmed through a browser comment: preserve the soft rounded photograph corners from the approved concept; straight rectangular photograph edges are not faithful to that direction.
+
+Story layout refinement (17 October 2026): follow the user-supplied reference with an occasion headline, landscape dinosaur scene, and overlapping deep-green text panel. “Five photo spaces” refers specifically to the dinosaur design. Generated scene imagery and subtle depth feedback are permitted; retain product fidelity, English-only content, and the existing site scope.

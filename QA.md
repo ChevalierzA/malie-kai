@@ -16,6 +16,16 @@ The independent review scored all five rendered-quality findings resolved. Its o
 
 User follow-up: album photographs now use soft rounded corners (16px desktop, 12px at narrow widths). Verified at the user's 1498px viewport and 390px mobile width; the six original product silhouettes remain complete.
 
+## Story layout update — 17 October 2026
+
+Replaced the earlier birthday/overlapping-title story with the user-supplied editorial reference: two-part introduction, generated landscape dinosaur scene, and overlapping deep-green note. Five-photo wording is local to Dinosaur; the concept caption marks Leo as an example. The Christmas hero, rounded album, ocean pledge and existing product pages are preserved.
+
+The tested flow was Our story navigation → editorial feature → keyboard Enter on Explore the dinosaur design → Dinosaur detail page → Our story return link. Verified in the Codex in-app Chromium browser at 1498, 1024, 768, 390 and 320 CSS pixels. Document scroll width matched client width throughout. All images loaded; no console warnings/errors appeared. The 44px CTA has a visible 3px cream keyboard outline. Panel text contrast is 11.25:1. Source inspection confirms that perspective movement is restricted to fine-pointer/no-reduced-motion media queries. Keyboard focus activated the expected transform in the browser; reduced-motion OS emulation was not available in this browser tool.
+
+The generated photograph has exactly five openings and retains the complete product silhouette. Responsive WebP variants are 59–197 KB. The heading and panel are live HTML. Independent image/source review passed desktop, intermediate, 390px and 320px layouts with no material fixes remaining. The mechanical layout scan reports no story findings; its existing ocean warning is a false positive from absolutely inset copy (6.5%/7% from the edge), outside this change. Eight HTML pages and 216 local references pass the validator. Source diff whitespace check passes.
+
+Intentional reference adaptations: the supplied brand fonts stay; a newly generated 3:2 landscape replaces the reference bitmap; narrow layouts stack with a 16–24px overlap and move the concept caption below the joined composition. Screenshots are in the parent workspace under .impeccable/review/story-editorial/. Safari, Firefox and a physical touch device were not tested.
+
 ## Verification limits
 
 Only the Chromium browser was exercised; Safari and Firefox have not been tested. Ordering is deliberately outside this brand-showcase release.

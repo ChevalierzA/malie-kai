@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-10-17T01:45:53.473Z",
+  "generatedAt": "2026-10-17T02:05:39.321Z",
   "title": "Design System: Malie Kai",
   "extensions": {
     "colorMeta": {
@@ -193,8 +193,8 @@
         "purpose": "Hero heading; responsive line breaks are component behavior."
       },
       "headline": {
-        "displayName": "Integrated story headline",
-        "purpose": "Expressive story heading with italic final word."
+        "displayName": "Story introduction",
+        "purpose": "Two-line serif introduction above the landscape photograph and overlapping editorial note."
       },
       "title": {
         "displayName": "Collection title",
@@ -319,12 +319,12 @@
   ],
   "narrative": {
     "northStar": "The Family Memory Album",
-    "overview": "Malie Kai presents keepsake frames as photographs collected over time. Warm paper, muted green lettering, generous space, and slightly turned photographs make the site feel personal and considered. Product photographs supply the strongest color and material detail; the interface remains quiet around them.\n\nExpressive serif headings and captions give the album its voice. Plain sans serif navigation and prose keep it easy to read. The original supplied logo remains the identity asset. The story composition joins text and photography through a controlled heading overlap, while preserving a clear paper surface for the paragraph.",
+    "overview": "Malie Kai presents keepsake frames as photographs collected over time. Warm paper, muted green lettering, generous space, and slightly turned photographs make the site feel personal and considered. Product photographs supply the strongest color and material detail; the interface remains quiet around them.\n\nExpressive serif headings and captions give the album its voice. Plain sans serif navigation and prose keep it easy to read. The original supplied logo remains the identity asset. The story composition joins a landscape dinosaur photograph to an overlapping deep-green editorial note beneath an open introductory row.",
     "keyCharacteristics": [
       "Warm paper with a subtly deeper header and footer.",
       "Alike headings and album captions paired with Manrope prose and controls.",
       "Photographs at their natural proportions, with rounded corners and light rotation within an open album grid.",
-      "A story heading that crosses the photograph edge without placing the body copy over it.",
+      "A landscape story photograph joined to a deep-green note; the overlap stays in background space.",
       "Small, purposeful hover responses and visible keyboard focus."
     ],
     "rules": [
@@ -345,7 +345,7 @@
       },
       {
         "name": "The Readable Overlap Rule",
-        "body": "In the story component, let the heading cross the photo edge while keeping the paragraph on paper.",
+        "body": "Overlap the editorial note with the photograph’s background, keeping every product opening visible and all prose on an opaque surface.",
         "section": "components"
       }
     ],
@@ -354,7 +354,7 @@
       "**Do** use the final light paper for content and the warmer ivory for the header and footer.",
       "**Do** keep album captions in Alike, left aligned, and visible before interaction.",
       "**Do** preserve natural product-photo proportions, responsive rounded corners, and the album's varied offsets.",
-      "**Do** preserve the story heading's controlled overlap while keeping its paragraph on paper.",
+      "**Do** preserve the story photograph/note overlap, complete product silhouette, and readable solid text surface.",
       "**Do** maintain visible keyboard focus, vertical narrow navigation, and reduced-motion behavior."
     ],
     "donts": [
