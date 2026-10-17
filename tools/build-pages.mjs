@@ -32,7 +32,7 @@ function productImage(p, prefix='', sizes='(max-width: 600px) 43vw, 24vw', eager
  return `<img src="${prefix}assets/images/${p.image}-800.webp" srcset="${prefix}assets/images/${p.image}-480.webp 480w, ${prefix}assets/images/${p.image}-800.webp 800w, ${prefix}assets/images/${p.image}-${p.maxWidth}.webp ${p.maxWidth}w" sizes="${sizes}" width="${p.width}" height="${p.height}" alt="${esc(p.alt)}" loading="${eager ? 'eager' : 'lazy'}" decoding="async">`;
 }
 function galleryPanel(p, i) {
- return `<li class="ag-panel"><div class="ag-media">${productImage(p,'','(max-width: 700px) 88vw, 38vw')}</div><button class="ag-toggle" type="button" aria-label="Show ${esc(p.name)} frame" aria-controls="gallery-caption-${i}"><span class="ag-closed-label" aria-hidden="true">${p.name}</span></button><div class="ag-caption" id="gallery-caption-${i}"><h3>${p.name}</h3><a href="frames/${p.slug}.html" aria-label="Explore ${esc(p.name)}">Explore ${arrow}</a></div></li>`;
+ return `<li class="ag-panel" data-frame="${p.slug}"><div class="ag-media">${productImage(p,'','(max-width: 1100px) 88vw, 34vw')}</div><button class="ag-toggle" type="button" aria-label="Show ${esc(p.name)} frame" aria-controls="gallery-caption-${i}"><span class="ag-closed-label" aria-hidden="true">${p.name}</span></button><div class="ag-caption" id="gallery-caption-${i}"><h3>${p.name}</h3><a href="frames/${p.slug}.html" aria-label="Explore ${esc(p.name)}">Explore ${arrow}</a></div></li>`;
 }
 const story = `<section id="story" class="story" aria-labelledby="story-heading">
   <div class="story-intro">

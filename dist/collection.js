@@ -10,8 +10,7 @@
 
   const settings = {
     defaultIndex: 0,
-    expandRatio: 0.38,
-    tabletExpandRatio: 0.46,
+    expandRatio: 0.34,
     gap: 12,
     mobileGap: 10,
     radius: 16,
@@ -25,14 +24,16 @@
   const buttons = panels.map(panel => panel.querySelector('.ag-toggle'));
   const captions = panels.map(panel => panel.querySelector('.ag-caption'));
   const media = panels.map(panel => panel.querySelector('.ag-media'));
+  // Wider frames need a wider view when their panel is folded.
+  const previewScale = panels.map(panel => ({dinosaur: 0.68, 'first-day-of-school': 0.76}[panel.dataset.frame] || 1));
   let active = Math.min(settings.defaultIndex, panels.length - 1);
   let match;
 
   function mount() {
     match = gsap.matchMedia();
     match.add({
-      desktop: '(min-width: 701px)',
-      mobile: '(max-width: 700px)',
+      desktop: '(min-width: 1101px)',
+      mobile: '(max-width: 1100px)',
       reduced: '(prefers-reduced-motion: reduce)'
     }, context => {
       const { mobile, reduced } = context.conditions;
@@ -63,7 +64,8 @@
             .to(media[index], {
               xPercent: -50, yPercent: -50,
               x: mobile || selected ? 0 : drift * settings.parallax * mediaWidth * 0.06,
-              y: 0
+              y: 0,
+              scale: mobile || selected ? 1 : previewScale[index]
             }, 0);
         });
       });
@@ -74,7 +76,7 @@
         if (!width || Math.abs(width - lastWidth) < 0.5) return;
         lastWidth = width;
         const gap = mobile ? settings.mobileGap : settings.gap;
-        const ratio = width < 800 ? settings.tabletExpandRatio : settings.expandRatio;
+        const ratio = settings.expandRatio;
         const photoHeight = mobile ? Math.min(width * 1.25 + 76, 520) : Math.min(600, Math.max(480, width * 0.44));
         const collapsedHeight = 64;
         const totalHeight = mobile ? photoHeight + (panels.length - 1) * (collapsedHeight + gap) : photoHeight;
