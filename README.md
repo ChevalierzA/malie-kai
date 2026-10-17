@@ -20,3 +20,5 @@ Run `python -m http.server 52188 --directory dist` and open `http://localhost:52
 The homepage features Christmas; the collection includes all six themes. Product links open static detail pages. Ordering, pricing and contact details have not been configured. The donation wording is limited to the owner's stated 1% ocean conservation commitment; it does not name an organization or calculation basis.
 
 `tools/prepare-assets.mjs` is the local asset production utility. It uses Sharp and the local Impeccable metadata helper; it is not needed by the deployed website.
+
+On Windows, the Sites packaging helper needs Git Bash on the process PATH and `TAR_OPTIONS=--force-local` so a drive-letter archive path is treated as a local file. These are packaging-process settings, not website dependencies.

@@ -14,6 +14,8 @@ Visual fixes include preserving complete product silhouettes, restoring serif al
 
 The independent review scored all five rendered-quality findings resolved. Its overall disposition remains `fix` solely because automatic workflow closure is still incomplete; this is not a whole-workflow pass.
 
+User follow-up: album photographs now use soft rounded corners (16px desktop, 12px at narrow widths). Verified at the user's 1498px viewport and 390px mobile width; the six original product silhouettes remain complete.
+
 ## Verification limits
 
 Only the Chromium browser was exercised; Safari and Firefox have not been tested. Ordering is deliberately outside this brand-showcase release.

@@ -33,3 +33,5 @@ Latest user refinement: simplify the current visual design and refer back to thi
 Story-specific follow-up: the user finds the simplified story too rigid, with image and text disconnected. Integrate their composition and avoid returning to an isolated side-by-side image and text layout. Retain the simplified content and existing brand identity.
 
 Implementation authorization: after reviewing the integrated story revision, the user said “开始写页面，然后进行优化吧”. Proceed with the approved composite direction, real text and navigation, responsive optimization, and functional product detail destinations. The earlier mockup-only pause no longer applies.
+
+Album detail confirmed through a browser comment: preserve the soft rounded photograph corners from the approved concept; straight rectangular photograph edges are not faithful to that direction.

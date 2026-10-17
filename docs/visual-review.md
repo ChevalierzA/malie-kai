@@ -16,3 +16,11 @@ The remaining finding is workflow closure: the PNG-only plate gate and missing s
 The five rendered-quality findings are resolved; no further visual changes are requested by this verdict. This is a verdict on the scored fixes, not a new whole-surface review.
 
 disposition: fix
+
+## Targeted addendum — album corners
+
+**Resolved.** The user-1498-collection capture shows rounded corners on all six album photographs, consistent with the approved collection concept. The mobile-collection-rounded capture shows the same restrained rounding on its visible photographs. Product silhouettes and natural image ratios remain intact; no clipping or layout regression from this correction is visible.
+
+No further visual fix is requested for the corner correction. The prior asset-gate workflow limitation and overall disposition remain unchanged.
+
+Overall disposition: fix

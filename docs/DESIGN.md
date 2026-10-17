@@ -57,6 +57,8 @@ typography:
 rounded:
   button: "25px"
   button-compact: "20px"
+  photo: "16px"
+  photo-narrow: "12px"
 spacing:
   small-icon-gap: "12px"
   caption-gap: "20px"
@@ -94,7 +96,10 @@ components:
     padding: "12px 0 12px 16px"
   memory-photo:
     backgroundColor: "{colors.photo-mat}"
+    rounded: "{rounded.photo}"
     width: "100%"
+  memory-photo-narrow:
+    rounded: "{rounded.photo-narrow}"
   memory-caption:
     textColor: "{colors.ink}"
     typography: "{typography.caption}"
@@ -118,11 +123,11 @@ Expressive serif headings and captions give the album its voice. Plain sans seri
 
 - Warm paper with a subtly deeper header and footer.
 - Alike headings and album captions paired with Manrope prose and controls.
-- Photographs at their natural proportions, lightly rotated within an open album grid.
+- Photographs at their natural proportions, with rounded corners and light rotation within an open album grid.
 - A story heading that crosses the photograph edge without placing the body copy over it.
 - Small, purposeful hover responses and visible keyboard focus.
 
-This is a scan of the implemented site, not a pre-build direction. The authoritative visual source is [the final stylesheet](malie-kai/dist/styles.css), including its last responsive overrides. [The page generator](malie-kai/tools/build-pages.mjs) supplies the shared component markup. Reviewed desktop and mobile captures under `.impeccable/review/` corroborate the composition; the source includes the later narrow-header height fix.
+This is a scan of the implemented site, not a pre-build direction. The authoritative visual source is [the final stylesheet](malie-kai/dist/styles.css), including its last responsive overrides. [The page generator](malie-kai/tools/build-pages.mjs) supplies the shared component markup. Reviewed desktop and mobile captures under `.impeccable/review/` corroborate the composition; the source includes the later narrow-header height fix and user-requested album corner refinement.
 
 ## Colors
 
@@ -195,9 +200,9 @@ The photo transition lasts (650ms) using the shared ease curve. The primary butt
 
 ## Shapes
 
-Photographs, sections, and detail-page image grounds retain square edges. Gentle photograph rotations range from negative two degrees to positive one-and-a-half degrees. These are the material gesture of the album, not a universal transform for UI.
+Album photographs have softly rounded corners, with the `photo` radius on wide layouts and `photo-narrow` at (700px) and below. The photograph container clips its contents with `overflow: hidden` so the image follows the rounded silhouette. Sections and detail-page image grounds retain square edges. Gentle photograph rotations range from negative two degrees to positive one-and-a-half degrees. These are the material gesture of the album, not a universal transform for UI.
 
-The primary action is the softly rounded exception, with the two observed corner values in frontmatter. Text links and navigation remain unboxed. Fine one-pixel rules separate content on detail pages; the homepage relies on space and background changes instead of repeated borders.
+The primary action uses its own softly rounded shape, with the two observed button corner values in frontmatter. Text links and navigation remain unboxed. Fine one-pixel rules separate content on detail pages; the homepage relies on space and background changes instead of repeated borders.
 
 ## Components
 
@@ -211,7 +216,7 @@ The desktop links are plain Manrope text with underline hover feedback. The narr
 
 ### Album photograph link
 
-Each whole figure is a link to a standalone detail page. The square-edged photo sits above a serif caption with the spacing, color, and type recorded in frontmatter. Hover and keyboard focus straighten and raise the photograph and underline the caption. Keep the image's natural proportions and preserve useful image alternative text; a fixed crop would change the final implemented system.
+Each whole figure is a link to a standalone detail page. The photo is clipped to the responsive rounded shape recorded in frontmatter and sits above a serif caption with the recorded spacing, color, and type. Hover and keyboard focus straighten and raise the photograph and underline the caption. Keep the image's natural proportions and preserve useful image alternative text; rounding clips the corners without imposing a fixed aspect ratio.
 
 ### Text link and continuation
 
@@ -232,13 +237,14 @@ The ocean section uses the supplied Hawaii image with cream text and a dark over
 | Recorded system | Authoritative source |
 | --- | --- |
 | Fonts, shared colors, shared focus | `malie-kai/dist/styles.css:1–4` |
-| Final paper, photographic ink, and header/footer surfaces | `malie-kai/dist/styles.css:21–23` |
+| Final paper, photographic ink, and header/footer surfaces | `malie-kai/dist/styles.css:21`, `23–24` |
 | Primary action and icon feedback | `malie-kai/dist/styles.css:6`, responsive refinements at `12–14` |
 | Album grid, rotations, shadows | `malie-kai/dist/styles.css:7`, responsive grid at `12–13` |
-| Natural image proportions and final serif captions | `malie-kai/dist/styles.css:16`, `25`, `33` |
-| Collection heading in final cascade | `malie-kai/dist/styles.css:24`, `32`, `38` |
-| Story composition and final paragraph measure | `malie-kai/dist/styles.css:8`, `26`, `34–38` |
-| Navigation, logo framing, and uncapped narrow header | `malie-kai/dist/styles.css:5`, `13`, `16–17`, `29–31` |
+| Album corner radius and clipping | `malie-kai/dist/styles.css:21–22`, narrow override at `30` |
+| Natural image proportions and final serif captions | `malie-kai/dist/styles.css:16`, `26`, `35` |
+| Collection heading in final cascade | `malie-kai/dist/styles.css:25`, `34`, `40` |
+| Story composition and final paragraph measure | `malie-kai/dist/styles.css:8`, `27`, `36–40` |
+| Navigation, logo framing, and uncapped narrow header | `malie-kai/dist/styles.css:5`, `13`, `16–17`, `31–33` |
 | Ocean, footer, and detail pages | `malie-kai/dist/styles.css:9–10`, `12–14` |
 | Reduced motion | `malie-kai/dist/styles.css:15` |
 | Shared markup and navigation behavior | `malie-kai/tools/build-pages.mjs`, `malie-kai/dist/app.js` |
@@ -252,7 +258,7 @@ The sidecar contains self-contained examples of implemented controls and a real 
 - **Do** retain the supplied logo and let the product photography provide seasonal color.
 - **Do** use the final light paper for content and the warmer ivory for the header and footer.
 - **Do** keep album captions in Alike, left aligned, and visible before interaction.
-- **Do** preserve natural product-photo proportions and the album's varied offsets.
+- **Do** preserve natural product-photo proportions, responsive rounded corners, and the album's varied offsets.
 - **Do** preserve the story heading's controlled overlap while keeping its paragraph on paper.
 - **Do** maintain visible keyboard focus, vertical narrow navigation, and reduced-motion behavior.
 
@@ -260,7 +266,7 @@ The sidecar contains self-contained examples of implemented controls and a real 
 
 - **Don't** replace the restrained palette with a new interface accent for every product theme.
 - **Don't** introduce decorative waves or palms around the supplied logo and photography.
-- **Don't** turn the album into rounded, bordered dashboard cards or hide captions behind hover.
+- **Don't** turn the album into bordered dashboard cards or hide captions behind hover.
 - **Don't** restore the earlier centered sans serif captions or uniform photo crops.
 - **Don't** force the narrow navigation into a fixed-height header or place story prose over the photograph.
 - **Don't** introduce pricing, checkout, contact, certification, or partner UI unsupported by the product brief.
