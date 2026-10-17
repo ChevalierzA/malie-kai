@@ -1,5 +1,13 @@
 # Verification
 
+## Approved homepage B — 17 October 2026
+
+Promoted the user-approved B preview into `home-hero.css`, loaded only on the homepage with a content hash. The logo-derived sage background and gold action match the approved preview, and the existing Christmas scene blends into the background without a photo-card border. The hero switches to the supplied portrait at 700px. No animation code or dependencies changed; the collection, story, ocean promise and product pages are unchanged.
+
+Compared rendered geometry, typography, colors, spacing, image fitting and masks against the approved preview at 1440, 1920, 1100, 820, 701, 700, 390 and 320px, plus 390px with reduced motion: all nine configurations match. No horizontal overflow or console errors. Keyboard Enter opens Christmas, and the return link restores Christmas selection. Cream on sage is 5.32:1; the dark action label on gold is 5.98:1. Eight HTML pages and 261 local references pass `node tools/validate.mjs`. Native Chromium visual inspection confirms the approved composition. Real-device Safari/Firefox were not tested.
+
+Evidence is kept outside the deployable checkout in `.impeccable/previews/home-bolder-20261017/production-verification.json` and the accompanying screenshots in the parent workspace.
+
 Tested in the Codex in-app Chromium browser on 17 October 2026.
 
 - Homepage and six product pages, plus a recovery page: 215 local file/anchor references validated by `node tools/validate.mjs`.
