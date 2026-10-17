@@ -1,5 +1,5 @@
 /* Focus reveal adapted from the supplied React Bits FadeContent example.
- * Vanilla GSAP: duration 2s, power2.out, stagger .1s, threshold .1, once.
+ * Vanilla GSAP: light, quick focus reveal; threshold .1, once.
  * React Bits attribution: assets/vendor/react-bits/LICENSE.md.
  */
 (() => {
@@ -12,7 +12,10 @@
   gsap.registerPlugin(ScrollTrigger);
 
   const scenes = [];
-  const blur = matchMedia('(max-width: 700px), (pointer: coarse)').matches ? 6 : 12;
+  const compact = matchMedia('(max-width: 700px), (pointer: coarse)').matches;
+  const duration = compact ? 0.45 : 0.8;
+  const stagger = compact ? 0.03 : 0.05;
+  const blur = compact ? 1 : 4;
   const clearProps = 'opacity,filter,transform,willChange';
   let disposed = false;
 
@@ -32,7 +35,7 @@
       scene.timeline = gsap.timeline({
         id: `malie-focus-${scenes.length}`,
         paused: true,
-        defaults: { ease: 'power2.out', stagger: 0.1 },
+        defaults: { ease: 'power2.out', stagger },
         onStart: () => {
           root.dataset.focusState = 'playing';
           gsap.set(targets, { willChange: 'transform,opacity,filter' });
@@ -45,9 +48,15 @@
         }
       })
         // Opacity rather than visibility keeps pending links keyboard reachable.
-        .fromTo(targets, { opacity: 0 }, { opacity: 1, duration: 1.2 }, 0)
-        .fromTo(targets, { filter: `blur(${blur}px)`, scale: 0.97 }, {
-          filter: 'blur(0px)', scale: 1, duration: 2
+        // Content starts readable; focus clears before the subtle scale settles.
+        .fromTo(targets, { opacity: compact ? 0.7 : 0.4 }, {
+          opacity: 1, duration: compact ? 0.25 : 0.4
+        }, 0)
+        .fromTo(targets, { filter: `blur(${blur}px)` }, {
+          filter: 'blur(0px)', duration: compact ? 0.18 : 0.35
+        }, 0)
+        .fromTo(targets, { scale: compact ? 0.995 : 0.985 }, {
+          scale: 1, duration
         }, 0);
 
       if (root.getBoundingClientRect().bottom <= 0 || root.contains(document.activeElement)) {

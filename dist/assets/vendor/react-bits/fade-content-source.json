@@ -5,7 +5,7 @@
   "source": "User-supplied component source and focus usage example, 2026-10-17",
   "license": "See LICENSE.md in this directory",
   "adaptation": "Vanilla GSAP and ScrollTrigger; no React runtime",
-  "configuration": { "effect": "focus", "duration": 2, "ease": "power2.out", "stagger": 0.1, "threshold": 0.1, "once": true },
-  "mobile": "6px starting blur instead of 12px; same duration and stagger",
+  "configuration": { "effect": "focus", "duration": 0.8, "blurDuration": 0.35, "initialBlur": 4, "initialOpacity": 0.4, "ease": "power2.out", "stagger": 0.05, "threshold": 0.1, "once": true },
+  "mobile": { "duration": 0.45, "blurDuration": 0.18, "initialBlur": 1, "initialOpacity": 0.7, "stagger": 0.03 },
   "exclusions": "Menu, interactive gallery internals and logo spin retain their existing animation ownership; large background images stay clear."
 }

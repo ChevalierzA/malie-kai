@@ -23,9 +23,14 @@
     media.add({
       desktop: '(min-width: 701px)',
       mobile: '(max-width: 700px)',
+      coarse: '(pointer: coarse)',
       reduced: '(prefers-reduced-motion: reduce)'
     }, context => {
-      const { mobile, reduced } = context.conditions;
+      const { mobile, coarse, reduced } = context.conditions;
+      const compact = mobile || coarse;
+      const duration = compact ? 0.45 : 0.8;
+      const stagger = compact ? 0.025 : 0.05;
+      const copyPosition = compact ? 'words+=0.06' : 'words+=0.12';
       if (reduced) {
         heroPlayed = true;
         clearLayers();
@@ -61,7 +66,7 @@
         cleanups.push(restoreHeading);
         const entrance = gsap.timeline({
           id: 'malie-hero-entrance',
-          defaults: { duration: 2, ease: 'power2.out' },
+          defaults: { duration, ease: 'power2.out' },
           onStart: () => heroTargets.forEach(el => el.classList.add('motion-active')),
           onComplete: () => {
             gsap.set(heroTargets, { clearProps: 'transform,opacity,filter' });
@@ -69,23 +74,29 @@
             restoreHeading();
           }
         });
-        entrance.addLabel('scene', 0).addLabel('words', 0.1)
+        entrance.addLabel('scene', 0).addLabel('words', compact ? 0.02 : 0.04)
           .fromTo(image, { scale: mobile ? 1.012 : 1.025 }, {
-            scale: 1, duration: 2,
+            scale: 1, duration,
             ease: 'power2.out', clearProps: 'transform'
           }, 'scene')
-          .fromTo(headingTargets, { opacity: 0 }, {
-            opacity: 1, duration: 1.2, stagger: 0.1
+          .fromTo(headingTargets, { opacity: compact ? 0.7 : 0.4 }, {
+            opacity: 1, duration: compact ? 0.25 : 0.4, stagger
           }, 'words')
-          .fromTo(headingTargets, { filter: `blur(${mobile ? 6 : 12}px)`, scale: 0.97 }, {
-            filter: 'blur(0px)', scale: 1, stagger: 0.1
+          .fromTo(headingTargets, { filter: `blur(${compact ? 1 : 4}px)` }, {
+            filter: 'blur(0px)', duration: compact ? 0.18 : 0.35, stagger
           }, 'words')
-          .fromTo([intro, action], { opacity: 0 }, {
-            opacity: 1, duration: 1.2, stagger: 0.1
-          }, 'words+=0.3')
-          .fromTo([intro, action], { filter: `blur(${mobile ? 6 : 12}px)`, scale: 0.97 }, {
-            filter: 'blur(0px)', scale: 1, stagger: 0.1
-          }, 'words+=0.3');
+          .fromTo(headingTargets, { scale: compact ? 0.995 : 0.985 }, {
+            scale: 1, stagger
+          }, 'words')
+          .fromTo([intro, action], { opacity: compact ? 0.7 : 0.4 }, {
+            opacity: 1, duration: compact ? 0.25 : 0.4, stagger
+          }, copyPosition)
+          .fromTo([intro, action], { filter: `blur(${compact ? 1 : 4}px)` }, {
+            filter: 'blur(0px)', duration: compact ? 0.18 : 0.35, stagger
+          }, copyPosition)
+          .fromTo([intro, action], { scale: compact ? 0.995 : 0.985 }, {
+            scale: 1, stagger
+          }, copyPosition);
         activeTimelines.push(entrance);
         const finishEntrance = () => entrance.progress(1);
         action.addEventListener('focus', finishEntrance);

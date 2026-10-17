@@ -4,11 +4,11 @@ The supplied React Bits FadeContent example is adapted to the existing static si
 
 ## Motion settings
 
-- Effect: `focus`; opacity 0 → 1, blur 12px → 0, scale .97 → 1.
-- Duration: 2 seconds, `power2.out`; opacity settles over the first 1.2 seconds, matching the supplied source.
-- Stagger: .1 seconds per sibling, from the first item.
+- Effect: a lighter `focus` reveal, revised following the user's request for quicker readability.
+- Desktop: opacity .4 → 1 in .4s; blur 4px → 0 in .35s; scale .985 → 1 in .8s. Ease: `power2.out`.
+- Phones/coarse pointers: opacity .7 → 1 in .25s; blur 1px → 0 in .18s; scale .995 → 1 in .45s.
+- Stagger: .05s on desktop, .03s on phones (.025s between hero words). Blur clears before the small settling motion finishes.
 - Trigger: top reaches 90% of the viewport (`threshold: .1`). Once only, with no exit, scrub, pinning or scroll replacement.
-- On phones/coarse pointers the initial blur is capped at 6px; duration and stagger stay unchanged.
 - Hero words keep the existing SplitText structure, with the same focus timing inside the original entrance timeline. The full-bleed Christmas image retains its small settling zoom; large Christmas and ocean backgrounds stay clear to avoid edge artifacts and unnecessary large blur layers.
 
 ## Coverage and ownership
@@ -40,5 +40,7 @@ Reduced-motion startup skips reveals; changing the preference during playback cl
 - Browser check script and results: workspace `.taste-skill/check-fade-content.mjs` and `.taste-skill/fade-content-qa/`.
 
 Verification on 2026-10-17: 75 browser checks passed across 1440×900, 390×844 and 320×568. Four additional checks passed for touch selection, resizing the gallery, printing and completing the phone reveal under 4× CPU throttling. The final section geometry, type and colors match the frozen baseline at all three sizes. Static validation covered 8 pages and 257 references without errors; Impeccable desktop and mobile scans returned no findings. The in-app browser also confirmed Enter operates the footer pause button.
+
+The subsequent faster/lighter timing revision passed 24 focused browser checks: hero readability at 380ms on both phone widths and 700ms on desktop, gallery clarity at 300ms on phones and 450ms on desktop, completion/cleanup, keyboard focus, detail image clarity, reduced-motion startup and live changes. No runtime errors or horizontal overflow were observed. Results: workspace `.taste-skill/quick-focus-qa/results.json`.
 
 All browser measurements are desktop Chromium and emulated mobile sizes. Physical iOS/Android devices have not been tested.
