@@ -5,7 +5,8 @@
 .ocean-stage{position:relative;min-height:inherit;isolation:isolate;display:flow-root}
 .ocean-copy{position:relative;inset:auto;width:auto;padding:clamp(64px,9vw,144px) 6.5%;max-width:78%}
 .ocean-frame{position:absolute;inset:0;overflow:hidden;background:#143844;z-index:-1}
-.ocean-frame>img{width:100%;height:100%;object-fit:cover;object-position:center 45%;user-select:none;-webkit-user-drag:none}
+.ocean-frame picture{display:block;width:100%;height:100%}
+.ocean-frame img{width:100%;height:100%;object-fit:cover;object-position:center 45%;user-select:none;-webkit-user-drag:none}
 .ocean-scrim{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#0a2c3bcc 0%,#0a2c3b80 38%,#0a2c3b00 80%)}
 .ocean.is-scroll-expand{height:197vh;height:197svh;min-height:0;max-height:none;overflow:visible;background:var(--paper)}
 .is-scroll-expand .ocean-stage{position:sticky;top:0;min-height:100vh;min-height:100svh;height:100vh;height:100svh;overflow:hidden}
@@ -32,5 +33,5 @@
  .is-scroll-expand .ocean-stage{position:relative;height:auto;min-height:0}
  .is-scroll-expand .ocean-copy{position:relative;inset:auto;min-height:0;padding:48px 7%}
  .ocean-frame{clip-path:none!important}
- .ocean-frame>img,.ocean-copy h2,.ocean-copy p{transform:none!important;opacity:1!important}
+ .ocean-frame img,.ocean-copy h2,.ocean-copy p{transform:none!important;opacity:1!important}
 }
