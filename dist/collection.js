@@ -59,7 +59,7 @@
       const { mobile, reduced } = context.conditions;
       const cleanups = [];
       let timeline;
-      let lastWidth = 0;
+      let lastWidth = 0, lastTextSize = 0;
       let mediaWidth;
       let grow;
       root.classList.add('ag-enhanced');
@@ -92,12 +92,15 @@
       const measure = () => {
         // Read layout width, not the temporary scale used by the focus reveal.
         const width = parseFloat(getComputedStyle(root).width);
-        if (!width || Math.abs(width - lastWidth) < 0.5) return;
+        const textSize = parseFloat(getComputedStyle(document.documentElement).fontSize);
+        if (!width || (Math.abs(width - lastWidth) < 0.5 && textSize === lastTextSize)) return;
         lastWidth = width;
+        lastTextSize = textSize;
         const gap = mobile ? settings.mobileGap : settings.gap;
         const ratio = width < 800 ? settings.tabletExpandRatio : settings.expandRatio;
-        const photoHeight = mobile ? Math.min(width * 1.25 + 76, 520) : Math.min(600, Math.max(480, width * 0.44));
-        const collapsedHeight = 64;
+        const extraCaption = Math.max(0, textSize * 7 - 112);
+        const photoHeight = mobile ? Math.min(width * 1.25 + 76, 520) + extraCaption : Math.min(600, Math.max(480, width * 0.44)) + extraCaption;
+        const collapsedHeight = Math.max(64, textSize * 4);
         const totalHeight = mobile ? photoHeight + (panels.length - 1) * (collapsedHeight + gap) : photoHeight;
         mediaWidth = mobile ? width : (width - gap * (panels.length - 1)) * ratio;
         grow = mobile ? photoHeight / collapsedHeight : ratio * (panels.length - 1) / (1 - ratio);
