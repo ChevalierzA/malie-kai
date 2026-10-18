@@ -26,6 +26,8 @@ User-supplied archive at C:/Users/Administrator/Desktop/新建文件夹/Malie Ka
 Browse all six product themes, inspect original images, learn the brand's ocean commitment. The user confirmed the public contact addresses evelynzhang@maliekai.net and Zhuzhuo@maliekai.net for the footer. Pricing, ordering destinations, and product specifications remain unconfirmed. Avoid fabricated testimonials, purchase functionality, certification, and donation partners.
 
 ## Product Principles
+Customize is currently an example showcase, as confirmed by the user. Its dinosaur detail page explains the example design and sample name before the photograph on mobile; it does not provide a customization configurator or a new enquiry workflow.
+
 Let supplied products lead. Keep claims within the provided evidence. Make the 1% commitment easy to find. Preserve usable mobile and keyboard navigation.
 
 Latest user refinement: simplify the current visual design and refer back to this product brief. Preserve Christmas-only homepage emphasis, the six-product memory-album collection, a considered story layout, and the 1% ocean commitment. Reduce decorative noise and repeated copy or actions; the exact cuts are design decisions, not additional product claims. This requests a visual revision, not approval of the resulting mockups.
