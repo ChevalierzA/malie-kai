@@ -35,6 +35,7 @@
   .home-page .site-footer { padding-block: 32px; gap: 24px; }
 }
 @media (max-width: 480px) {
-  .home-page .book-page-content { padding: 28px 24px; }
+  /* Keep 24px at normal text size; enlarged text gains room without shrinking. */
+  .home-page .book-page-content { padding: 28px clamp(12px, calc(36px - .75rem), 24px); }
   .home-page .book-page-picture { margin-top: 20px; }
 }

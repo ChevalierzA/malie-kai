@@ -85,7 +85,7 @@ const story = `<section id="story" class="memories" aria-label="Made for memorie
               <span class="book-preview-action" aria-hidden="true">${expandPage}</span>
             </button>
             <div class="book-page-content">
-              <h2 id="philosophy-heading" tabindex="-1">Our Design<br> Philosophy</h2>
+              <h2 id="philosophy-heading" tabindex="-1" aria-label="Our Design Philosophy">Our Design<br> Philos&shy;ophy</h2>
               <dl class="memories-values">
                 <div><dt>Inspired by Nature</dt><dd>Calm colors, organic forms, and details influenced by the beauty of the sea.</dd></div>
                 <div><dt>Made for Meaningful Moments</dt><dd>Thoughtful pieces that give photographs, celebrations, and family traditions a place in everyday life.</dd></div>

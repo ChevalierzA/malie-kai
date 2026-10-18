@@ -6,6 +6,7 @@ if (header && toggle && nav) {
   const setOpen = open => {
     toggle.setAttribute('aria-expanded', String(open));
     toggle.querySelector('span').textContent = open ? 'Close' : 'Menu';
+    toggle.querySelector('svg path')?.setAttribute('d', open ? 'M6 6l12 12M18 6 6 18' : 'M4 8h16M4 16h16');
     header.classList.toggle('menu-open', open);
   };
   toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));

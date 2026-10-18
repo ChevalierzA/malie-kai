@@ -171,7 +171,8 @@
     alignReader=input!=='pointer';change('reading',index);
     if(input==='keyboard')contents[index].querySelector('h2').focus({preventScroll:true});
     else if(document.activeElement===selectors[index])selectors[index].blur();
-    announcement.textContent=`Page ${index+1} of ${pages.length}. ${contents[index].querySelector('h2').textContent.trim()}`;
+    const title=contents[index].querySelector('h2');
+    announcement.textContent=`Page ${index+1} of ${pages.length}. ${title.getAttribute('aria-label') || title.textContent.trim()}`;
   }
   function showPages(focus=input==='keyboard') {
     const index=selected;alignReader=input!=='pointer';change('overview');
