@@ -244,6 +244,14 @@
   root.addEventListener('focusout',()=>queueMicrotask(()=>{if(input==='keyboard'&&!root.contains(document.activeElement))close();}));
   const resize=new ResizeObserver(()=>{if(Math.abs(root.clientWidth-lastWidth)>1){measure();setTargets();settle();}});
   resize.observe(root);
+  let contentSizes='';
+  const contentResize=new ResizeObserver(()=>{
+    const sizes=contents.map(content=>content.offsetHeight).join(',');
+    if(sizes===contentSizes)return;
+    contentSizes=sizes;
+    measure();setTargets();wake();
+  });
+  contents.forEach(content=>contentResize.observe(content));
   document.fonts?.ready.then(()=>{measure();setTargets();settle();});
   reduced.addEventListener('change',()=>{hovered=-1;rx.target=ry.target=0;setTargets();settle();});
   hover.addEventListener('change',()=>{cancelExit();hovered=-1;rx.target=ry.target=0;setTargets();settle();});
