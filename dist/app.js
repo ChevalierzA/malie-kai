@@ -10,7 +10,13 @@ if (header && toggle && nav) {
     header.classList.toggle('menu-open', open);
   };
   toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
-  nav.addEventListener('click', event => { if (event.target.closest('a')) setOpen(false); });
+  nav.addEventListener('click', event => {
+    if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (event.target.closest('a')) setOpen(false);
+  });
+  header.addEventListener('focusout', event => {
+    if (event.relatedTarget && !header.contains(event.relatedTarget)) setOpen(false);
+  });
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
       setOpen(false);
@@ -20,7 +26,7 @@ if (header && toggle && nav) {
   document.addEventListener('click', event => {
     if (!header.contains(event.target)) setOpen(false);
   });
-  matchMedia('(min-width: 701px)').addEventListener('change', () => setOpen(false));
+  matchMedia('(min-width: 921px)').addEventListener('change', () => setOpen(false));
 }
 
 // Native anchors may land before the gallery and webfonts finish changing layout.

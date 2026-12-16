@@ -4,7 +4,9 @@ English brand showcase built with HTML, CSS and JavaScript. Serve `dist/` with a
 
 ## Preview
 
-Run `python -m http.server 52188 --directory dist` and open `http://localhost:52188`.
+Run `python tools/preview-site.py` with Python 3.9 or newer. Open [the homepage](http://127.0.0.1:52189/index.html#resin). This local preview handles WebP and AVIF on Windows and serves the custom 404 page for missing paths.
+
+Open [Resin Photo Frames](http://127.0.0.1:52189/resin-frames.html) or [Wholesale & Retail Partnerships](http://127.0.0.1:52189/wholesale.html) directly. Both routes appear in the menu. The homepage resin accordion leads into the brand story. The footer groups both emails under Contact us and displays a separate wholesale button except on the wholesale page itself.
 
 For the local SplitText before/after review, run `node tools/preview-splittext.mjs`
 and open `http://127.0.0.1:52190/`. See `docs/SPLITTEXT.md` for scope and verification.
@@ -14,17 +16,25 @@ at `http://127.0.0.1:52191/`. `docs/COLLECTION.md` records its tuned parameters 
 
 ## Editing
 
-- `data/products.json` contains the six product names, descriptions and image references.
-- `tools/build-pages.mjs` generates the homepage and six product pages. Run `node tools/build-pages.mjs` after content/template changes.
+- `data/products.json` contains the six multi-photo gallery designs. Its four-opening Christmas tree is distinct from the one-photo resin frame.
+- `data/resin.json` is the shared source for the resin page, the wholesale page, image descriptions, status text and email drafts. `tools/resin.mjs` renders the new sections. Keep these separate from the existing gallery.
+- `dist/resin.css` styles the additions. `dist/resin.js` adds thumbnails and a zoomable viewer. Use the arrow keys to change images and Escape to close. While zoomed in, focus the image area to pan with the arrow keys. Without JavaScript, all images and direct links remain available. The homepage menu intercepts only nonempty fragment links.
+- `tools/build-pages.mjs` generates ten HTML files including the homepage, six frame pages, resin collection, wholesale page and 404 page. Run `node tools/build-pages.mjs` after content, template or versioned asset changes. Edit the source before regenerating HTML.
 - `dist/styles.css` and `dist/app.js` are the authored stylesheet and progressive mobile navigation.
-- `dist/motion.js` owns the homepage entrance; `dist/collection.js` and `dist/collection.css` implement the native GSAP accordion gallery.
-- `node tools/validate.mjs` checks local assets, links, anchors and page metadata. See `QA.md` for browser verification and its scope.
+- `dist/motion.js` owns the homepage entrance. `dist/collection.js` handles the original GSAP gallery and the independent resin accordion. The second gallery uses CSS transitions in `dist/resin.css` and never changes the original gallery’s selection or history. Its concept links target the corresponding design on the resin page.
+- `node tools/validate.mjs` checks local assets, links, anchors and page metadata. Run `node tools/check-resin.mjs` as well to verify the new navigation, concept labels and draft recipients, subjects and line breaks. See `QA.md` for historical browser verification.
 - `source-assets/` preserves the original supplied files. `dist/assets/images/` contains responsive images. Scene prompts and metadata are retained in `asset-work/`.
 - Alike and Manrope are self-hosted; their font licenses live in `dist/assets/fonts/`.
 
 ## Scope
 
-The homepage features Christmas; the collection includes all six themes. Product links open static detail pages. Ordering, pricing and contact details have not been configured. The donation wording is limited to the owner's stated 1% ocean conservation commitment; it does not name an organization or calculation basis.
+The original gallery contains six multi-photo designs. Resin Photo Frames has one first release, the Christmas Frame (MK-PF-C26-S-01). Halloween, Thanksgiving and Graduation are concepts only. Years visible on the artwork are illustrative and do not indicate availability or launch dates.
+
+The owner approved the product photography and digital visuals for website use. Keep the actual front-view photo separate from the Christmas design visualization and the digitally styled scene. Preserve the concept labels on screen and in the enlarged view.
+
+Catalogue requests, Christmas sample inquiries and partnership inquiries open editable email drafts to evelynzhang@maliekai.net. The shared footer also lists Zhuzhuo@maliekai.net. No mail is sent by the site. There is no catalogue download, public pricing, online ordering or payment processing. Confirm commercial terms privately.
+
+The donation wording is limited to the owner's stated 1% ocean conservation commitment; it does not name an organization or calculation basis.
 
 `tools/prepare-assets.mjs` is the local asset production utility. It uses Sharp and the local Impeccable metadata helper; it is not needed by the deployed website.
 

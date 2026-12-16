@@ -243,21 +243,26 @@
     }
   });
   root.addEventListener('focusout',()=>queueMicrotask(()=>{if(input==='keyboard'&&!root.contains(document.activeElement))close();}));
-  const resize=new ResizeObserver(()=>{if(Math.abs(root.clientWidth-lastWidth)>1){measure();setTargets();settle();}});
-  resize.observe(root);
-  let contentSizes='';
-  const contentResize=new ResizeObserver(()=>{
-    const sizes=contents.map(content=>content.offsetHeight).join(',');
-    if(sizes===contentSizes)return;
-    contentSizes=sizes;
-    measure();setTargets();wake();
+  // Batch book and page measurements before writing sizes on the next frame.
+  let contentSizes='', resizeFrame=0;
+  const resize=new ResizeObserver(()=>{
+    cancelAnimationFrame(resizeFrame);
+    resizeFrame=requestAnimationFrame(()=>{
+      const resized=Math.abs(root.clientWidth-lastWidth)>1;
+      const sizes=contents.map(content=>content.offsetHeight).join(',');
+      if(!resized && sizes===contentSizes)return;
+      contentSizes=sizes;
+      measure();setTargets();
+      if(resized)settle();else wake();
+    });
   });
-  contents.forEach(content=>contentResize.observe(content));
+  resize.observe(root);
+  contents.forEach(content=>resize.observe(content));
   document.fonts?.ready.then(()=>{measure();setTargets();settle();});
   reduced.addEventListener('change',()=>{hovered=-1;rx.target=ry.target=0;setTargets();settle();});
   hover.addEventListener('change',()=>{cancelExit();hovered=-1;rx.target=ry.target=0;setTargets();settle();});
   document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelExit();pendingPointer=null;settle();}});
-  window.addEventListener('pagehide',()=>{cancelExit();cancelAnimationFrame(refreshFrame);settle();});
+  window.addEventListener('pagehide',()=>{cancelExit();cancelAnimationFrame(refreshFrame);cancelAnimationFrame(resizeFrame);settle();});
   const visibility=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(!visible){cancelExit();pendingPointer=null;settle();}else wake();});
   visibility.observe(root);
 })();

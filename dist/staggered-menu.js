@@ -80,7 +80,7 @@
       gsap.set(scrim, {opacity:0});
       gsap.set(close, {color:getComputedStyle(trigger).color});
     }
-    if (entering) dialog.showModal();
+    if (entering) { dialog.showModal(); panel.querySelector('nav').scrollTop = 0; }
     close.focus({preventScroll:true});
     if (!gsap || reduced.matches) { setOpenVisual(); return; }
     dialog.classList.add('sm-animating');
@@ -125,12 +125,16 @@
     const next = (index + (event.shiftKey ? -1 : 1) + controls.length) % controls.length;
     event.preventDefault();
     controls[next].focus({preventScroll:true});
+    if (next) controls[next].scrollIntoView({block:'nearest', behavior:'instant'});
   });
   dialog.addEventListener('click',event => {
     const link = event.target.closest('.sm-panel-item');
     if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    // Only local hash targets use the drawer's focus and scroll logic.
+    const href = link.getAttribute('href') || '';
+    if (!href.startsWith('#') || href.length < 2) return;
     event.preventDefault();
-    closeMenu(link.getAttribute('href'));
+    closeMenu(href);
   });
   // Keyboard users can interact immediately, even before the entrance finishes.
   panel.addEventListener('focusin',() => { if (opened) { stop(); setOpenVisual(); } });

@@ -1,0 +1,119 @@
+{
+  "title": "Wholesale & Retail Partnerships | Malie Kai",
+  "meta": "Request the Malie Kai resin photo frame catalogue, ask about a Christmas Frame sample or discuss a retail partnership for your store.",
+  "heading": "Wholesale & Retail Partnerships",
+  "homeLabel": "For retailers",
+  "homeIntro": "Request our resin frame catalogue, ask about a Christmas Frame sample or tell us about your store.",
+  "homeCTA": "Explore wholesale",
+  "heroLabel": "For retail buyers",
+  "heroIntro": "Our first resin photo frame celebrates Christmas. Request the catalogue for product photos, dimensions and a preview of future designs.",
+  "firstLabel": "First release",
+  "firstTitle": "The Christmas Frame",
+  "firstText": "A red bow sits above a single landscape photo. The frame has no date, so you can bring it out each December and slip a new picture in from the back.",
+  "specs": [
+    [
+      "Photo",
+      "One 6 × 4 in landscape photo"
+    ],
+    [
+      "Material",
+      "Molded resin"
+    ],
+    [
+      "Display",
+      "Freestanding tabletop frame"
+    ],
+    [
+      "Frame size",
+      "Approx. 26.5 × 15.5 cm (W × H)"
+    ],
+    [
+      "Product reference",
+      "MK-PF-C26-S-01"
+    ]
+  ],
+  "futureLabel": "A first look",
+  "futureTitle": "Future designs",
+  "futureText": "These concepts are not in production. The years on the frames are part of the artwork. No release dates are confirmed.",
+  "contactLabel": "Retail partnerships",
+  "contactTitle": "Tell us about your store",
+  "contactText": "Share your store name, market and the season you’re buying for. If you have a private label or custom design in mind, include a short brief.",
+  "terms": "Sample availability, pricing, minimum orders and lead times are discussed by email for each project.",
+  "email": "evelynzhang@maliekai.net",
+  "actions": [
+    [
+      "Request the catalogue",
+      "Malie Kai | Resin frame catalogue request",
+      "Hello Malie Kai,\n\nCould you send me your resin photo frame catalogue? I’m buying for [store name] in [city, country].\n\nThank you,\n[name]"
+    ],
+    [
+      "Ask about a sample",
+      "Malie Kai | Christmas Frame sample inquiry",
+      "Hello Malie Kai,\n\nIs a sample of the Christmas Frame (MK-PF-C26-S-01) available for review? Could you confirm costs and timing for delivery to [city, country]?\n\nThank you,\n[name], [store name]"
+    ],
+    [
+      "Discuss a partnership",
+      "Malie Kai | Retail partnership inquiry",
+      "Hello Malie Kai,\n\nI buy for [store name] in [market]. We’re planning our [season or occasion] assortment and would like to discuss [product or project].\n\nThank you,\n[name]"
+    ]
+  ],
+  "collectionTitle": "Resin Photo Frames",
+  "collectionMeta": "Explore the Malie Kai Christmas resin photo frame and preview three designs for Halloween, Thanksgiving and graduation.",
+  "collectionIntro": "One photo, framed by the little details of the day. Our first design brings a Christmas tree, a stocking and a tiny gingerbread friend to the mantel.",
+  "homeKicker": "New collection",
+  "homeDesignName": "Christmas",
+  "homePreviewNote": "Illustrative year",
+  "homeSeriesLink": "Explore resin frames",
+  "filterLabel": "Choose a Christmas Frame view",
+  "photoNote": "See the product photo for the frame’s finish and details.",
+  "viewLabel": "View larger image",
+  "views": [
+    {
+      "file": "resin-christmas.webp",
+      "width": 1536,
+      "height": 1024,
+      "label": "Design view",
+      "caption": "Christmas · Design visualization",
+      "alt": "A Christmas frame design with a family in the snow, a decorated tree and a stocking by the fireplace."
+    },
+    {
+      "file": "resin-front.jpg",
+      "width": 1600,
+      "height": 1112,
+      "label": "Product photo",
+      "caption": "Christmas · Product photograph",
+      "alt": "Front view of the ivory resin Christmas Frame with a red bow above one landscape photo opening."
+    },
+    {
+      "file": "resin-scene.jpg",
+      "width": 1527,
+      "height": 1024,
+      "label": "In a room",
+      "caption": "Christmas · Digitally styled scene",
+      "alt": "The Christmas Frame holding a family photo beside a wrapped gift in a digitally styled holiday scene."
+    }
+  ],
+  "concepts": [
+    {
+      "name": "Halloween",
+      "file": "resin-halloween.webp",
+      "alt": "Halloween concept with a smiling ghost, stacked pumpkins, a black cat and an illustrative 2026 inscription.",
+      "copy": "A friendly ghost carries two tiny pumpkins. A black cat keeps watch over the treats."
+    },
+    {
+      "name": "Thanksgiving",
+      "file": "resin-thanksgiving.webp",
+      "alt": "Thanksgiving concept with a family at dinner, autumn leaves, a turkey and an illustrative 2026 inscription.",
+      "copy": "A harvest basket and a turkey with a slice of pie frame the faces around the table."
+    },
+    {
+      "name": "Graduation",
+      "file": "resin-graduation.webp",
+      "alt": "Graduation concept with a cap, diploma, books and an illustrative Class of 2027 inscription.",
+      "copy": "A diploma rests on a stack of books, with a place in the middle for the proudest smile of the day."
+    }
+  ],
+  "caption": "Concept preview",
+  "resinBack": "Explore the resin collection",
+  "retailLink": "Wholesale inquiries"
+}

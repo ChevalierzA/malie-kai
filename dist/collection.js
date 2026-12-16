@@ -142,12 +142,18 @@
       });
       listen(document, 'visibilitychange', () => { if (document.hidden) timeline?.progress(1); });
       listen(window, 'pagehide', () => timeline?.progress(1));
-      const observer = new ResizeObserver(measure);
+      // Apply gallery height changes outside the observer's delivery cycle.
+      let resizeFrame;
+      const observer = new ResizeObserver(() => {
+        cancelAnimationFrame(resizeFrame);
+        resizeFrame = requestAnimationFrame(measure);
+      });
       observer.observe(root);
       measure();
       return () => {
         timeline?.kill();
         observer.disconnect();
+        cancelAnimationFrame(resizeFrame);
         cleanups.forEach(cleanup => cleanup());
         root.classList.remove('ag-enhanced');
         // Only clear properties owned by the gallery; the reveal owns its layer.
@@ -168,4 +174,52 @@
     if (!event.persisted) { match?.revert(); match = null; }
   });
   window.addEventListener('pageshow', event => { if (event.persisted && !match) mount(); });
+})();
+
+// The landscape designs have their own selection. Never change the keepsake
+// gallery's ?frame, history entry or saved return position from this strip.
+(() => {
+  const strip = document.querySelector('#resin .rf-strip');
+  if (!strip || !CSS.supports('width', '1cqi')) return;
+  const panels = [...strip.querySelectorAll('.rf-panel')];
+  const buttons = panels.map(panel => panel.querySelector('.rf-switch'));
+  const captions = panels.map(panel => panel.querySelector('.rf-caption'));
+  const stacked = matchMedia('(max-width: 700px)');
+  let active = -1;
+  function select(index) {
+    if (index === active) return;
+    active = index;
+    panels.forEach((panel, i) => {
+      const open = i === active;
+      panel.classList.toggle('is-active', open);
+      buttons[i].setAttribute('aria-expanded', String(open));
+      captions[i].hidden = !open;
+    });
+  }
+  buttons.forEach((button, i) => {
+    button.addEventListener('click', () => select(i));
+    button.addEventListener('focus', () => select(i));
+    panels[i].addEventListener('pointerenter', event => {
+      if (event.pointerType !== 'mouse' || stacked.matches) return;
+      if (strip.contains(document.activeElement) && document.activeElement.matches(':focus-visible')) return;
+      select(i);
+    });
+    button.addEventListener('keydown', event => {
+      if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+      const last = buttons.length - 1;
+      let next;
+      switch (event.key) {
+        case 'ArrowRight': case 'ArrowDown': next = i === last ? 0 : i + 1; break;
+        case 'ArrowLeft': case 'ArrowUp': next = i === 0 ? last : i - 1; break;
+        case 'Home': next = 0; break;
+        case 'End': next = last; break;
+        default: return;
+      }
+      event.preventDefault();
+      buttons[next].focus({preventScroll: true});
+      if (stacked.matches) buttons[next].scrollIntoView({block:'nearest', behavior:'instant'});
+    });
+  });
+  select(0);
+  strip.classList.add('is-ready');
 })();
