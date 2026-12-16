@@ -9,6 +9,9 @@
   padding: 40px 0 88px; color: var(--memory-ink); overflow-anchor: none;
 }
 .memory-book { position: relative; display: flex; flex-direction: column; align-items: stretch; }
+@media (min-width: 961px) {
+  .memory-book { --book-rest-gap: 150px; }
+}
 .memory-book button { color: var(--memory-ink); }
 .book-navigation button {
   display: inline-flex; align-items: center; justify-content: center; gap: 14px;
@@ -75,7 +78,8 @@
 .book-preview-action svg { width: 1.5em; height: 1.5em; }
 .memory-book[data-ready] .book-page-open { cursor: zoom-in; user-select: none; -webkit-user-select: none; }
 .book-front { user-select: none; -webkit-user-select: none; }
-.memory-book[data-view="reading"] .book-page[data-selected] { cursor: zoom-out; }
+.memory-book[data-view="reading"] .book-page-content { cursor: zoom-out; }
+.memory-book[data-view="reading"] .book-page-content > * { cursor: auto; }
 .book-page-content :is(a, button) { cursor: pointer; }
 .memory-book[data-animating] :is(.book-front, .book-back, .book-page) { will-change: transform; }
 @media (max-width: 800px) {

@@ -7,7 +7,7 @@ const dist = path.resolve(import.meta.dirname, '../dist');
 const read = file => readFileSync(path.join(dist, file), 'utf8');
 const pages = readdirSync(dist, {recursive: true}).filter(file => file.endsWith('.html'));
 assert.equal(pages.length, 10, 'Expected ten generated HTML pages');
-const routes = ['resin-frames.html', 'wholesale.html'];
+const routes = ['/resin-frames', '/wholesale'];
 const hrefs = html => [...html.matchAll(/<a\b[^>]*\bhref="([^"]+)"/gi)].map(m => m[1].replaceAll('&amp;', '&'));
 function links(html, where, targets) {
   const found = hrefs(html).map(url => url.split('#')[0]);
@@ -30,28 +30,27 @@ for (const [i, name] of ['christmas','halloween','thanksgiving','graduation'].en
 }
 const products = JSON.parse(read('../data/products.json'));
 assert.equal(products.length, 6);
-const files = ['index.html', '404.html', ...routes, ...products.map(p => 'frames/' + p.slug + '.html')];
+const files = ['index.html', '404.html', ...routes.map(r => r.slice(1) + '.html'), ...products.map(p => 'frames/' + p.slug + '.html')];
 for (const file of files) {
   const html = read(file);
-  const prefix = file === '404.html' ? '/' : file.startsWith('frames/') ? '../' : '';
   const nav = html.match(/<header\b.*?<\/header>/s)?.[0] ?? '';
   const footer = html.match(/<footer\b.*?<\/footer>/s)?.[0] ?? '';
-  links(nav, file + ' navigation', routes.map(r => prefix + r));
+  links(nav, file + ' navigation', routes);
   const emailLinks = ['mailto:evelynzhang@maliekai.net', 'mailto:zhuzhuo@maliekai.net'];
   const contact = footer.match(/<div class="footer-contact".*?<\/div>/s)?.[0] ?? '';
   assert.deepEqual(hrefs(contact), emailLinks, file + ' contact block should contain only emails');
   for (const url of emailLinks) assert(contact.includes('>' + url.slice(7) + '</a>'), file + ' email label must match the address');
   const pageLinks = hrefs(footer).filter(url => routes.some(route => url.endsWith(route)));
-  assert.deepEqual(pageLinks, file === 'wholesale.html' ? [] : [prefix + 'wholesale.html'], file + ' footer navigation');
-  if (prefix === '../') {
-    const back = '../index.html?frame=' + path.basename(file, '.html') + '#collection';
+  assert.deepEqual(pageLinks, file === 'wholesale.html' ? [] : [routes[1]], file + ' footer navigation');
+  if (file.startsWith('frames/')) {
+    const back = '/?frame=' + path.basename(file, '.html') + '#collection';
     assert(hrefs(nav).includes(back) && hrefs(html).filter(url => url === back).length >= 2, file + ' missing collection return');
     assert(!html.includes('MK-PF-C26-S-01'), file + ' must remain separate from the resin collection');
   }
 }
 
 for (const [i, file] of routes.entries()) {
-  const html = read(file);
+  const html = read(file.slice(1) + '.html');
   assert.equal(html.match(/<h1\b/gi)?.length, 1, file + ' needs one H1');
   assert(html.includes('MK-PF-C26-S-01'), file + ' missing Christmas reference');
   links(html, file, [routes[1 - i]]);
@@ -84,6 +83,9 @@ for (const [name, value] of allSpecs) {
 }
 assert.deepEqual(rows(disclosure[1]), allSpecs.filter(([name]) => !visible.has(name)));
 assert.deepEqual(rows(resin), rows(disclosure[1]), 'Only show the remaining specs in Frame details');
+assert.match(wholesale, /Ask about a Christmas sample/);
+assert.equal(wholesale.match(/class="rf-email"/g)?.length, 2);
+assert.match(wholesale, /src="wholesale\.js\?v=/);
 const drafts = hrefs(wholesale).filter(h => /^mailto:.*\?/i.test(h)).map(h => new URL(h));
 assert.equal(drafts.length, 3, 'Expected three wholesale email drafts');
 const subjects = new Set();

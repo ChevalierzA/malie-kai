@@ -9,6 +9,7 @@
   const root = document.querySelector('.memory-book');
   if (!root) return;
   const section = root.closest('section');
+  const gallery = document.querySelector('#resin .rf-strip');
   const stage = root.querySelector('.book-stage');
   const assembly = root.querySelector('.book-assembly');
   const back = root.querySelector('.book-back');
@@ -33,7 +34,7 @@
   const turns = [4,-5,3], drops = [.03,-.04,.05];
   let view='closed', selected=-1, hovered=-1, input='pointer', suppressHover=false;
   let geometry, frameId=0, lastTime=0, inFrame=false, visible=true, pendingPointer=null, pointer=null;
-  let exitTimer=0, exitKind='', refreshFrame=0, alignReader=false, lastWidth=0, lastHeight=0;
+  let exitTimer=0, refreshFrame=0, alignReader=false, lastWidth=0, lastHeight=0;
 
   function refreshScroll() {
     cancelAnimationFrame(refreshFrame);
@@ -55,7 +56,12 @@
     const baseStage=Math.max(compact?390:610,(bookH+tab)*closedScale+72);
     // A stable desktop stage prevents a hover/click from moving the hit area.
     const stageH=compact?(view==='reading'?readerHeights[selected]+72:baseStage):Math.max(baseStage,...readerHeights.map(h=>h+72));
-    geometry={width,bookW,bookH,tab,pageW,heights:readerHeights,previewH,previewScale,closedScale,stageH};
+    // Only the resting cover moves. The stage still reserves the full reading area.
+    // Its slightly rotated tab sits about 10px above the unrotated cover assembly.
+    const restGap=parseFloat(getComputedStyle(root).getPropertyValue('--book-rest-gap'));
+    const lift=gallery&&restGap?Math.max(0,stage.getBoundingClientRect().top-gallery.getBoundingClientRect().bottom
+      +(stageH-bookH-tab)/2-restGap-10):0;
+    geometry={width,bookW,bookH,tab,pageW,heights:readerHeights,previewH,previewScale,closedScale,stageH,lift};
     const vars={'book-w':bookW,'book-h':bookH,'book-tab':tab,'book-total':bookH+tab,'stage-height':stageH,
       'cover-brand-size':Math.max(21,bookW*.108),'cover-title-size':Math.max(23,bookW*.14),
       'preview-title-size':(compact?14:25)/previewScale,'preview-label-size':(compact?12:14)/previewScale};
@@ -87,8 +93,8 @@
     });
   }
   function render() {
-    const {bookW:w,closedScale}=geometry, p=cover.value;
-    assembly.style.transform=`translate(-50%,-50%) rotateX(${rx.value}deg) rotateY(${ry.value}deg) rotate(${-4*(1-p)}deg) scale(${1+(closedScale-1)*(1-p)})`;
+    const {bookW:w,closedScale,lift}=geometry, p=cover.value;
+    assembly.style.transform=`translate(-50%,-50%) translateY(${-lift*(1-p)}px) rotateX(${rx.value}deg) rotateY(${ry.value}deg) rotate(${-4*(1-p)}deg) scale(${1+(closedScale-1)*(1-p)})`;
     back.style.transform=`translate3d(${w*.5*p}px,0,0)`;
     front.style.transform=`translate3d(${w*.5*p}px,0,1px) rotateY(${-180*p}deg)`;
     front.style.zIndex=p>.5?'1':'40';
@@ -129,11 +135,11 @@
     cancelAnimationFrame(frameId);frameId=0;lastTime=0;
     allSprings.forEach(s=>{s.value=s.target;s.velocity=0;});render();delete root.dataset.animating;
   }
-  function cancelExit(){clearTimeout(exitTimer);exitTimer=0;exitKind='';}
-  function scheduleExit(kind) {
-    if(exitKind===kind)return;
-    cancelExit();exitKind=kind;
-    exitTimer=setTimeout(()=>{exitTimer=0;exitKind='';if(input==='pointer'){if(kind==='book')close();else if(view==='reading')showPages(false);}},kind==='book'?160:140);
+  function cancelExit(){clearTimeout(exitTimer);exitTimer=0;}
+  function scheduleExit() {
+    // Hover only owns the overview. A selected story stays open until explicitly dismissed.
+    if(view!=='overview'||exitTimer)return;
+    exitTimer=setTimeout(()=>{exitTimer=0;if(input==='pointer'&&view==='overview')close();},160);
   }
   function updateAccess() {
     root.dataset.view=view;
@@ -169,26 +175,29 @@
     if(index<0||index>=pages.length)return;
     if(event?.detail===0)input='keyboard';
     alignReader=input!=='pointer';change('reading',index);
-    if(input==='keyboard')contents[index].querySelector('h2').focus({preventScroll:true});
-    else if(document.activeElement===selectors[index])selectors[index].blur();
     const title=contents[index].querySelector('h2');
+    title.focus({preventScroll:true});
     announcement.textContent=`Page ${index+1} of ${pages.length}. ${title.getAttribute('aria-label') || title.textContent.trim()}`;
   }
   function showPages(focus=input==='keyboard') {
+    // Ignore a pending move from the reader, whose edges can extend beyond the overview.
+    pendingPointer=null;
     const index=selected;alignReader=input!=='pointer';change('overview');
     if(focus)selectors[Math.max(0,index)].focus({preventScroll:true});
     else if(root.contains(document.activeElement))document.activeElement.blur();
   }
   function trackPointer(event) {
     if(!hover.matches||event.pointerType==='touch')return;
-    const {bookW:w,bookH:h,tab,pageW,heights,closedScale}=geometry;
+    const {bookW:w,bookH:h,tab,pageW,heights,closedScale,lift}=geometry;
     const rect=stage.getBoundingClientRect(), cx=rect.left+rect.width/2, cy=rect.top+rect.height/2+tab/2;
     const within=(width,height,pad=14)=>Math.abs(event.x-cx)<=width/2+pad&&Math.abs(event.y-cy)<=height/2+pad;
-    const inside=within(view==='closed'?w*closedScale:Math.max(w*2,view==='reading'?pageW:0),view==='closed'?(h+tab)*closedScale:Math.max(h+tab,view==='reading'?heights[selected]:0));
-    if(!inside){suppressHover=false;hovered=-1;rx.target=ry.target=0;setTargets();if(view!=='closed')scheduleExit('book');return;}
+    const overCover=Math.abs(event.x-cx)<=w*closedScale/2+14 && Math.abs(event.y-cy+lift)<=(h+tab)*closedScale/2+14;
+    const inside=view==='reading'?within(Math.max(w*2,pageW),Math.max(h+tab,heights[selected])):
+      overCover||(view==='overview'&&within(w*2,h+tab));
+    if(!inside){suppressHover=false;hovered=-1;rx.target=ry.target=0;setTargets();scheduleExit();return;}
     if(suppressHover)return;
     if(view==='closed')change('overview');
-    if(view==='reading'&&!within(pageW,heights[selected]))scheduleExit('page');else cancelExit();
+    cancelExit();
     const nx=clamp((event.x-cx)/(w*.8),-1.5,1.5), ny=clamp((event.y-cy)/(h*.65),-1.5,1.5);
     const strength=view==='reading'?.35:1;
     rx.target=reduced.matches?0:-ny*4*strength;ry.target=reduced.matches?0:nx*5*strength;
@@ -215,27 +224,36 @@
       pendingPointer={...pointer,target:document.elementFromPoint(pointer.x,pointer.y)};wake();
     }
   },{passive:true});
-  document.addEventListener('pointerout',event=>{if(!event.relatedTarget&&input==='pointer'){rx.target=ry.target=0;scheduleExit('book');wake();}});
+  document.addEventListener('pointerout',event=>{if(!event.relatedTarget&&input==='pointer'){rx.target=ry.target=0;scheduleExit();wake();}});
   document.addEventListener('pointerdown',event=>{
     input=event.pointerType==='touch'?'touch':'pointer';
-    if(!root.contains(event.target)){close();return;}
+    if(!root.contains(event.target))close();
   },{passive:true});
+  stage.addEventListener('click',event=>{
+    if(view==='closed')return;
+    if(event.target===stage||event.target===assembly||back.contains(event.target)){
+      suppressHover=true;
+      close();
+    }
+  });
   front.addEventListener('click',event=>{
     if(event.detail===0)input='keyboard';
     if(view==='closed'){change('overview');if(input==='keyboard')selectors[0].focus({preventScroll:true});}
-    else if(input!=='pointer')close(input==='keyboard');
+    else if(view==='reading'||input!=='pointer'){suppressHover=true;close(input==='keyboard');}
   });
-  back.addEventListener('click',()=>{if(input==='touch')close();});
   selectors.forEach((button,i)=>button.addEventListener('click',event=>{event.stopPropagation();read(i,event);}));
   contents.forEach(content=>content.addEventListener('click',event=>{
-    if(event.target.closest('a,button')||window.getSelection()?.toString())return;
+    if(event.target!==content||window.getSelection()?.toString())return;
     showPages(false);
   }));
   root.querySelector('[data-read-page]').addEventListener('click',event=>{event.preventDefault();read(1,event);});
   overview.addEventListener('click',()=>showPages());
   previous.addEventListener('click',event=>read(selected-1,event));
   next.addEventListener('click',event=>read(selected+1,event));
-  root.addEventListener('keydown',event=>{
+  document.addEventListener('keydown',event=>{
+    // A click on plain text moves focus to the document; Escape must still work there.
+    if(event.defaultPrevented||(!root.contains(event.target)&&
+      !(event.key==='Escape'&&view!=='closed'&&event.target===document.body)))return;
     input='keyboard';cancelExit();hovered=-1;rx.target=ry.target=0;setTargets();wake();
     if(event.key==='Escape'&&view!=='closed'){
       event.preventDefault();event.stopPropagation();suppressHover=true;

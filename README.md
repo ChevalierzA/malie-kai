@@ -1,12 +1,14 @@
 # Malie Kai
 
-English brand showcase built with HTML, CSS and JavaScript. Serve `dist/` with any static web host. No runtime packages or build step are required to serve the site.
+English brand showcase built with HTML, CSS and JavaScript. Serve `dist/` at the domain root with extensionless HTML routing and a custom 404 page. No runtime packages or build step are required to serve the site.
 
 ## Preview
 
-Run `python tools/preview-site.py` with Python 3.9 or newer. Open [the homepage](http://127.0.0.1:52189/index.html#resin). This local preview handles WebP and AVIF on Windows and serves the custom 404 page for missing paths.
+Run `python tools/preview-site.py` with Python 3.9 or newer. Open [the homepage](http://127.0.0.1:52189/#resin). This local preview handles clean URLs, WebP and AVIF on Windows and serves the custom 404 page for missing paths.
 
-Open [Resin Photo Frames](http://127.0.0.1:52189/resin-frames.html) or [Wholesale & Retail Partnerships](http://127.0.0.1:52189/wholesale.html) directly. Both routes appear in the menu. The homepage resin accordion leads into the brand story. The footer groups both emails under Contact us and displays a separate wholesale button except on the wholesale page itself.
+Open [Resin Photo Frames](http://127.0.0.1:52189/resin-frames) or [Wholesale & Retail Partnerships](http://127.0.0.1:52189/wholesale) directly. Both routes appear in the menu. The homepage resin accordion leads into the brand story. The footer groups both emails under Contact us and displays a separate wholesale button except on the wholesale page itself.
+
+For a portable preview run `node tools/build-offline.mjs` after building pages, then open `offline/index.html`. An optional first argument selects a different, new output directory. This copy uses relative file links and embedded fonts.
 
 For the local SplitText before/after review, run `node tools/preview-splittext.mjs`
 and open `http://127.0.0.1:52190/`. See `docs/SPLITTEXT.md` for scope and verification.
@@ -20,7 +22,9 @@ at `http://127.0.0.1:52191/`. `docs/COLLECTION.md` records its tuned parameters 
 - `data/resin.json` is the shared source for the resin page, the wholesale page, image descriptions, status text and email drafts. `tools/resin.mjs` renders the new sections. Keep these separate from the existing gallery.
 - The resin page uses `frameIntro` and shows photo format and display type beside the gallery. A native Frame details disclosure holds the other three specifications. The wholesale page uses `firstText` and displays all five specifications from the same data.
 - `dist/resin.css` styles the additions. `dist/resin.js` adds thumbnails and a zoomable viewer. Use the arrow keys to change images and Escape to close. While zoomed in, focus the image area to pan with the arrow keys. Without JavaScript, all images and direct links remain available. The homepage menu intercepts only nonempty fragment links.
-- `tools/build-pages.mjs` generates ten HTML files including the homepage, six frame pages, resin collection, wholesale page and 404 page. Run `node tools/build-pages.mjs` after content, template or versioned asset changes. Edit the source before regenerating HTML.
+- `tools/build-pages.mjs` generates ten HTML files including the homepage, six frame pages, resin collection, wholesale page and 404 page. Run `node tools/build-pages.mjs` after content, template or versioned asset changes. Edit the source before regenerating HTML. It also generates canonical URLs, sharing metadata, sitemap.xml and robots.txt for maliekai.net. The 404 page has noindex.
+- `dist/wholesale.js` adds a copy button next to the visible buyer email in both inquiry areas. Clipboard restrictions leave the selected address available for manual copying.
+- After replacing a resin original, check the image dimensions and run `node tools/prepare-resin-images.mjs` with Sharp installed, then rebuild the pages. The originals remain the zoom targets.
 - `dist/styles.css` and `dist/app.js` are the authored stylesheet and progressive mobile navigation.
 - `dist/motion.js` owns the homepage entrance. `dist/collection.js` handles the original GSAP gallery and the independent resin accordion. The second gallery uses CSS transitions in `dist/resin.css` and never changes the original gallery’s selection or history. Its concept links target the corresponding design on the resin page.
 - `node tools/validate.mjs` checks local assets, links, anchors and page metadata. Run `node tools/check-resin.mjs` as well to verify the new navigation, concept labels and draft recipients, subjects and line breaks. See `QA.md` for historical browser verification.
@@ -37,6 +41,6 @@ Catalogue requests, Christmas sample inquiries and partnership inquiries open ed
 
 The donation wording is limited to the owner's stated 1% ocean conservation commitment; it does not name an organization or calculation basis.
 
-`tools/prepare-assets.mjs` is the local asset production utility. It uses Sharp and the local Impeccable metadata helper; it is not needed by the deployed website.
+`tools/prepare-assets.mjs` is the local asset production utility. It uses Sharp and records image provenance in `asset-work/image-metadata/` outside the deployed website.
 
 On Windows, the Sites packaging helper needs Git Bash on the process PATH and `TAR_OPTIONS=--force-local` so a drive-letter archive path is treated as a local file. These are packaging-process settings, not website dependencies.

@@ -1,12 +1,16 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { createRequire } from 'node:module';
-import { execFileSync } from 'node:child_process';
 const require = createRequire(import.meta.url);
 const sharp = require('C:/Users/Administrator/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/sharp');
 const root = path.resolve(import.meta.dirname, '..');
 const out = path.join(root, 'dist/assets');
-const impeccable = 'C:/Users/Administrator/.agents/skills/impeccable/scripts/bin/windows-x64/impeccable.exe';
+const provenance = path.join(root, 'asset-work/image-metadata');
+await fs.mkdir(provenance, {recursive:true});
+async function saveOrigin(file, prompt) {
+ const record = {prompt: prompt.trim(), createdAt: new Date().toISOString()};
+ await fs.writeFile(path.join(provenance, path.basename(file) + '.json'), JSON.stringify(record, null, 2));
+}
 await fs.mkdir(path.join(out, 'images'), {recursive:true});
 await fs.mkdir(path.join(out, 'fonts'), {recursive:true});
 const entries = [
@@ -29,15 +33,15 @@ for(const [name,relative,widths,promptFile] of entries){
  for(const width of widths){
   const dest=path.join(out,'images',name+'-'+width+'.webp');
   await sharp(src).resize({width,withoutEnlargement:true}).webp({quality:83,effort:6}).toFile(dest);
-  execFileSync(impeccable,['embed-prompt',dest,'--prompt',origin.trim()],{stdio:'pipe'});
+  await saveOrigin(dest,origin);
   results.push({file:path.basename(dest),bytes:(await fs.stat(dest)).size});
  }
 }
 const logo=path.join(out,'images/logo.webp');
 await fs.copyFile(path.join(root,'source-assets/logo.webp'),logo);
-execFileSync(impeccable,['embed-prompt',logo,'--prompt','Original unmodified Malie Kai logo.webp from the user-supplied archive.'],{stdio:'pipe'});
+await saveOrigin(logo,'Original unmodified Malie Kai logo.webp from the user-supplied archive.');
 await sharp(path.join(root,'source-assets/logo.webp')).resize(64,64).png().toFile(path.join(out,'images/favicon.png'));
-execFileSync(impeccable,['embed-prompt',path.join(out,'images/favicon.png'),'--prompt','Original user-supplied Malie Kai logo resized to 64px as a favicon.'],{stdio:'pipe'});
+await saveOrigin(path.join(out,'images/favicon.png'),'Original user-supplied Malie Kai logo resized to 64px as a favicon.');
 const requests=[
  ['alike','https://fonts.googleapis.com/css2?family=Alike&display=swap'],
  ['manrope','https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&display=swap']

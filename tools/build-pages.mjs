@@ -6,7 +6,7 @@ const root = path.resolve(import.meta.dirname, '..');
 const products = JSON.parse(await fs.readFile(path.join(root, 'data/products.json'), 'utf8'));
 const resinData = JSON.parse(await fs.readFile(path.join(root, 'data/resin.json'), 'utf8'));
 const dist = path.join(root, 'dist');
-const assetVersions = Object.fromEntries(await Promise.all(['resin.css','resin.js','staggered-menu.js','styles.css','layout.css','typography.css','home-hero.css','app.js','collection.css','collection.js','circular-text.css','circular-text.js','fade-content.js','memories-book.css','memories-book.js','ocean-expand.css','ocean-expand.js'].map(async file =>
+const assetVersions = Object.fromEntries(await Promise.all(['resin.css','resin.js','wholesale.js','staggered-menu.js','styles.css','layout.css','typography.css','home-hero.css','app.js','collection.css','collection.js','circular-text.css','circular-text.js','fade-content.js','memories-book.css','memories-book.js','ocean-expand.css','ocean-expand.js'].map(async file =>
  // A Windows checkout should emit the same asset URLs as the LF sources in Git.
  [file, createHash('sha256').update((await fs.readFile(path.join(dist,file),'utf8')).replace(/\r\n/g,'\n')).digest('hex').slice(0,12)]
 )));
@@ -29,6 +29,38 @@ function circularLogo(home) {
 function head(title, description, prefix='', motion=false, collectionPage=false) {
  const storyMotion = motion ? '<link rel="stylesheet" href="home-hero.css"><link rel="stylesheet" href="memories-book.css"><script src="memories-book.js" defer></script><link rel="stylesheet" href="ocean-expand.css"><script src="ocean-expand.js" defer></script>' : '';
  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f7f4ef"><title>${esc(title)}</title><meta name="description" content="${esc(description)}"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:type" content="website"><link rel="icon" type="image/png" href="${prefix}assets/images/favicon.png"><link rel="preload" as="font" type="font/woff2" href="${prefix}assets/fonts/alike.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="${prefix}assets/fonts/manrope.woff2" crossorigin><link rel="stylesheet" href="${prefix}styles.css"><script src="${prefix}app.js" defer></script><link rel="stylesheet" href="${prefix}circular-text.css"><script src="${prefix}circular-text.js" defer></script><script src="${prefix}assets/vendor/gsap/gsap.min.js" defer></script><script src="${prefix}assets/vendor/gsap/ScrollTrigger.min.js" defer></script><script src="${prefix}fade-content.js" defer></script>${motion ? '<link rel="stylesheet" href="collection.css"><script src="assets/vendor/gsap/SplitText.min.js" defer></script><script src="motion.js" defer></script><script src="collection.js" defer></script><link rel="stylesheet" href="staggered-menu.css"><script src="staggered-menu.js" defer></script>' : ''}${storyMotion}<link rel="stylesheet" href="${prefix}typography.css">${motion ? '<link rel="stylesheet" href="layout.css">' : ''}${motion || collectionPage ? '<link rel="stylesheet" href="resin.css">' : ''}${collectionPage ? '<script src="resin.js" defer></script>' : ''}</head>`;
+}
+// Templates use portable file links. Resolve internal document links for
+// production, retaining the query and fragment used by the galleries.
+const origin = 'https://maliekai.net';
+const canonicalPages = [];
+const route = file => file === 'index.html' ? '/' : '/' + file.replace(/\.html$/, '');
+async function writePage(file, html, share) {
+ if (share) {
+  const url = origin + route(file);
+  const {file: image, alt, width, height} = share;
+  const tags = `<link rel="canonical" href="${url}">
+<meta property="og:url" content="${url}">
+<meta property="og:site_name" content="Malie Kai">
+<meta property="og:image" content="${origin}/assets/images/${esc(image)}">
+<meta property="og:image:type" content="${image.endsWith('.jpg') ? 'image/jpeg' : 'image/webp'}">
+<meta property="og:image:width" content="${width}">
+<meta property="og:image:height" content="${height}">
+<meta property="og:image:alt" content="${esc(alt)}">
+<meta name="twitter:card" content="summary_large_image">`;
+  html = html.replace('</head>', tags + '</head>');
+  canonicalPages.push(url);
+ } else {
+  html = html.replace('</head>', '<meta name="robots" content="noindex"></head>');
+ }
+ if (file === 'wholesale.html') {
+  html = html.replace('</head>', '<script src="wholesale.js" defer></script></head>');
+ }
+ html = html.replace(/href="([./\w-]+\.html)([?#][^"]*)?"/g, (_, target, suffix = '') => {
+  const resolved = path.posix.resolve('/', path.posix.dirname(file), target).slice(1);
+  return `href="${route(resolved)}${suffix}"`;
+ });
+ await fs.writeFile(path.join(dist, file), versionAssets(html));
 }
 const menuIcon = '<span class="sm-icon" aria-hidden="true"><span></span><span></span></span>';
 const homeLinks = [
@@ -140,13 +172,17 @@ const story = `<section id="story" class="memories" aria-label="Made for memorie
 const {entries, resin, trade} = resinSections(resinData, esc, arrow);
 const home = `${head('Malie Kai — Keep the moments that matter', 'Keepsake photo frames for the celebrations and little milestones that become your family’s story. Discover the Malie Kai collection.','',true)}<body id="top" class="home-page">${header('','',true)}<main id="main"><section class="hero" aria-labelledby="hero-heading"><picture class="hero-picture"><source type="image/avif" media="(max-width: 700px)" srcset="assets/images/christmas-480.avif 480w, assets/images/christmas-800.avif 800w" sizes="100vw"><source media="(max-width: 700px)" srcset="assets/images/christmas-480.webp 480w, assets/images/christmas-800.webp 800w" sizes="100vw"><source type="image/avif" srcset="assets/images/hero-800.avif 800w, assets/images/hero-1280.avif 1280w, assets/images/hero-1630.avif 1630w" sizes="100vw"><img src="assets/images/hero-1630.webp" srcset="assets/images/hero-800.webp 800w, assets/images/hero-1280.webp 1280w, assets/images/hero-1630.webp 1630w" sizes="100vw" width="1630" height="965" alt="Christmas tree keepsake photo frame in a warmly lit holiday room" fetchpriority="high" decoding="async"></picture><div class="hero-copy"><h1 id="hero-heading"><span>The</span><span>Christmases</span><span>we keep.</span></h1><p>One frame. Years of Christmas memories.</p><a class="button" href="frames/christmas.html">Explore Christmas ${arrow}</a></div></section><section id="collection" class="collection" aria-labelledby="collection-heading"><div class="collection-heading"><h2 id="collection-heading">The collection</h2><p class="collection-hint"><span class="desktop-hint">A little room for every memory.</span><span class="touch-hint">Tap a frame to take a closer look.</span></p></div><ul class="accordion-gallery" aria-label="Keepsake frame collection">${products.map(galleryPanel).join('')}</ul></section>${entries}${story}<section id="ocean" class="ocean" aria-labelledby="ocean-heading"><div class="ocean-stage"><div class="ocean-frame"><picture><source type="image/avif" srcset="assets/images/ocean-800.avif 800w, assets/images/ocean-1024.avif 1024w" sizes="100vw"><img src="assets/images/ocean-1024.webp" srcset="assets/images/ocean-800.webp 800w, assets/images/ocean-1024.webp 1024w" sizes="100vw" width="1024" height="1536" alt="Pacific waves meeting the volcanic coastline of Hawaii" loading="lazy" decoding="async"></picture><div class="ocean-scrim" aria-hidden="true"></div></div><div class="ocean-copy"><h2 id="ocean-heading">A little love<br>for our ocean.</h2><p>We give 1% to ocean<br class="desktop-break"> conservation organizations.</p></div></div></section></main>${footer()}</body></html>`;
 await fs.mkdir(path.join(dist, 'frames'), {recursive:true});
-await fs.writeFile(path.join(dist, 'index.html'), versionAssets(home));
+await writePage('index.html', home, {
+ file: 'hero-1630.webp', width: 1630, height: 965,
+ alt: 'Christmas tree keepsake photo frame in a styled holiday room.'
+});
 for (const [file, title, meta, main] of [
  ['resin-frames.html', resinData.collectionTitle + ' | Malie Kai', resinData.collectionMeta, resin],
  ['wholesale.html', resinData.title, resinData.meta, trade]
 ]) {
  const page = `${head(title,meta,'',false,true)}<body id="top" class="resin-page">${header('','index.html',false,'',file)}${main}${footer('','index.html',file)}</body></html>`;
- await fs.writeFile(path.join(dist,file),versionAssets(page));
+ const view = resinData.views[file === 'resin-frames.html' ? 1 : 2];
+ await writePage(file, page, {...view, alt: file === 'resin-frames.html' ? 'Product photograph. ' + view.alt : view.alt});
 }
 for (const [i,p] of products.entries()) {
  const next = products[(i+1)%products.length];
@@ -158,11 +194,26 @@ for (const [i,p] of products.entries()) {
  const intro = isCustomExample ? `<header class="frame-intro"><h1>Customize</h1><p id="frame-example-context">${exampleContext}</p></header>` : '';
  const imageCaption = exampleName && !isCustomExample ? `<figcaption>Product image · “${exampleName}” is an example name</figcaption>` : '';
  const page = `${head(pageTitle,pageDescription,'../')}<body id="top" class="frame-page${isCustomExample ? ' frame-example-page' : ''}">${header('../','../index.html',false,p.slug)}<main id="main" class="frame-main"><a class="back-link" href="../index.html?frame=${p.slug}#collection">${arrow} Back to the collection</a><article class="frame-detail">${intro}<figure class="frame-visual"${isCustomExample ? ' aria-describedby="frame-example-context"' : ''}><div class="frame-image">${productImage(p,'../','(max-width: 700px) 88vw, 48vw',true)}</div>${imageCaption}</figure><div class="frame-copy">${isCustomExample ? '' : `<h1>${p.name}</h1>`}<p>${esc(p.description)}</p><a class="text-link" href="../assets/images/${p.image}-${p.maxWidth}.webp" target="_blank" rel="noopener">View full image <span class="sr-only">(opens in a new tab)</span>${arrow}</a></div></article><nav class="frame-next" aria-label="Continue exploring"><span>Another chapter to keep</span><a href="${next.slug}.html">${next.name} ${arrow}</a></nav></main>${footer('../','../index.html')}</body></html>`;
- await fs.writeFile(path.join(dist,'frames',p.slug+'.html'),versionAssets(page));
+ await writePage('frames/' + p.slug + '.html', page, {
+  file: p.image + '-' + p.maxWidth + '.webp', width: p.maxWidth,
+  height: Math.round(p.height * p.maxWidth / p.width),
+  alt: isCustomExample ? 'Dinosaur frame customization example featuring the name Leo.' : p.name + ' keepsake photo frame by Malie Kai.'
+ });
 }
 // Root-relative URLs work for error pages served from nested paths.
 const notFound = `${head('Page not found — Malie Kai','Find your way back to the Malie Kai keepsake collection.','/')}<body>${header('/','/index.html')}<main id="main" class="not-found"><h1>A little off the path.</h1><p>We couldn’t find this page. Your next memory is waiting in the collection.</p><a class="button" href="/index.html#collection">Explore the collection ${arrow}</a></main>${footer('/','/index.html')}</body></html>`;
-await fs.writeFile(path.join(dist,'404.html'),versionAssets(notFound));
+await writePage('404.html', notFound);
+const urls = canonicalPages.map(url => `  <url><loc>${url}</loc></url>`).join('\n');
+await fs.writeFile(path.join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls}
+</urlset>
+`);
+await fs.writeFile(path.join(dist, 'robots.txt'), `User-agent: *
+Allow: /
+
+Sitemap: ${origin}/sitemap.xml
+`);
 console.log('Built homepage, 6 frame pages, resin collection, wholesale and 404 pages.');
 
 

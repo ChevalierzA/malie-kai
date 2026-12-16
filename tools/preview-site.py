@@ -24,6 +24,10 @@ class StaticSite(SimpleHTTPRequestHandler):
             return None
         if target.is_file() or (target / 'index.html').is_file():
             return super().send_head()
+        clean_page = target.with_name(target.name + '.html')
+        if not target.suffix and clean_page.is_file() and clean_page.resolve().is_relative_to(ROOT):
+            self.path = '/' + clean_page.relative_to(ROOT).as_posix()
+            return super().send_head()
         page = ROOT / '404.html'
         self.send_response(404)
         self.send_header('Content-Type', 'text/html; charset=utf-8')
@@ -43,7 +47,7 @@ class PreviewServer(ThreadingHTTPServer):
 if __name__ == '__main__':
     os.chdir(ROOT)
     with PreviewServer(('127.0.0.1', 52189), StaticSite) as server:
-        print('Preview at http://127.0.0.1:52189/index.html#resin')
+        print('Preview at http://127.0.0.1:52189/#resin')
         try:
             server.serve_forever()
         except KeyboardInterrupt:

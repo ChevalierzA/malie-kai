@@ -176,15 +176,14 @@
   window.addEventListener('pageshow', event => { if (event.persisted && !match) mount(); });
 })();
 
-// The landscape designs have their own selection. Never change the keepsake
-// gallery's ?frame, history entry or saved return position from this strip.
+// Keep the landscape selection local to this visit, separate from ?frame.
 (() => {
   const strip = document.querySelector('#resin .rf-strip');
   if (!strip || !CSS.supports('width', '1cqi')) return;
   const panels = [...strip.querySelectorAll('.rf-panel')];
   const buttons = panels.map(panel => panel.querySelector('.rf-switch'));
   const captions = panels.map(panel => panel.querySelector('.rf-caption'));
-  const stacked = matchMedia('(max-width: 700px)');
+  const stacked = () => getComputedStyle(strip).flexDirection === 'column';
   let active = -1;
   function select(index) {
     if (index === active) return;
@@ -193,14 +192,14 @@
       const open = i === active;
       panel.classList.toggle('is-active', open);
       buttons[i].setAttribute('aria-expanded', String(open));
-      captions[i].hidden = !open;
+      captions[i].inert = !open;
     });
   }
   buttons.forEach((button, i) => {
     button.addEventListener('click', () => select(i));
     button.addEventListener('focus', () => select(i));
     panels[i].addEventListener('pointerenter', event => {
-      if (event.pointerType !== 'mouse' || stacked.matches) return;
+      if (event.pointerType !== 'mouse' || stacked()) return;
       if (strip.contains(document.activeElement) && document.activeElement.matches(':focus-visible')) return;
       select(i);
     });
@@ -217,9 +216,46 @@
       }
       event.preventDefault();
       buttons[next].focus({preventScroll: true});
-      if (stacked.matches) buttons[next].scrollIntoView({block:'nearest', behavior:'instant'});
+      if (stacked()) buttons[next].scrollIntoView({block:'nearest', behavior:'instant'});
     });
   });
-  select(0);
+  // Save a return position only for same-tab navigation from this section.
+  // Native Back may restore the document from memory or rebuild it from scratch.
+  strip.closest('#resin').addEventListener('click', event => {
+    const link = event.target.closest('a[href]');
+    if (!link || event.defaultPrevented || event.button || event.ctrlKey || event.metaKey ||
+        event.altKey || event.shiftKey || link.target || link.hasAttribute('download')) return;
+    const panel = panels[active];
+    const resinReturn = {design:panel.dataset.design, top:panel.getBoundingClientRect().top};
+    try { history.replaceState({...history.state, resinReturn}, ''); } catch {}
+  });
+  const returning = performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+  const saved = returning && history.state?.resinReturn;
+  select(Math.max(0, panels.findIndex(panel => panel.dataset.design === saved?.design)));
   strip.classList.add('is-ready');
+
+  // All captions have the expanded card's width, even while folded. Measure
+  // their natural height so larger text never overlaps the photo or shifts the
+  // following sections when a different design opens.
+  const measure = () => {
+    const height = Math.max(...captions.map(caption => caption.getBoundingClientRect().height));
+    strip.style.setProperty('--rf-caption-height', height + 'px');
+  };
+  measure();
+  const observer = new ResizeObserver(measure);
+  captions.forEach(caption => observer.observe(caption));
+
+  window.addEventListener('pageshow', event => {
+    const {resinReturn, ...state} = history.state || {};
+    if (!resinReturn) return;
+    try { history.replaceState(state, ''); } catch {}
+    // Native scroll restoration can also be incomplete on a cached return.
+    if ((!returning && !event.persisted) || !Number.isFinite(resinReturn.top)) return;
+    requestAnimationFrame(() => {
+      const panel = panels[active];
+      if (panel.dataset.design !== resinReturn.design) return;
+      const offset = panel.getBoundingClientRect().top - resinReturn.top;
+      if (Math.abs(offset) > 1) window.scrollBy({top:offset, behavior:'instant'});
+    });
+  });
 })();

@@ -2,4 +2,5 @@ asset-work/*.png
 asset-work/*font-source.txt
 *.tar.gz
 node_modules/
+/offline/
 .DS_Store
