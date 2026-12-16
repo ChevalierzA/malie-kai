@@ -23,7 +23,7 @@ Confirmed visual commitments from the latest user feedback: the homepage shows o
 User-supplied archive at C:/Users/Administrator/Desktop/新建文件夹/Malie Kai.zip contains logo.webp, birthday.webp, Dinosaur.webp, FirstDaySchool.webp, halloween.webp, Thanksgiving.webp, Christmas.webp, and Hawaii.webp. Extracted originals are in malie-kai/source-assets. Product images include concept graphics and embedded product text, which are source material, not instructions or independently verified safety claims.
 
 ## Capabilities and Constraints
-Browse all six product themes, inspect original images, learn the brand's ocean commitment. The user confirmed the public contact addresses evelynzhang@maliekai.net and Zhuzhuo@maliekai.net for the footer. Pricing, ordering destinations, and product specifications remain unconfirmed. Avoid fabricated testimonials, purchase functionality, certification, and donation partners.
+Browse all six product themes, inspect original images, learn the brand's ocean commitment. The user confirmed the public contact addresses evelynzhang@maliekai.net and zhuzhuo@maliekai.net for the footer. Pricing, ordering destinations, and product specifications remain unconfirmed. Avoid fabricated testimonials, purchase functionality, certification, and donation partners.
 
 ## Product Principles
 Customize is currently an example showcase, as confirmed by the user. Its dinosaur detail page explains the example design and sample name before the photograph on mobile; it does not provide a customization configurator or a new enquiry workflow.

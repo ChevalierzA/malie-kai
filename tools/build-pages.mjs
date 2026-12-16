@@ -55,7 +55,7 @@ function footer(prefix='', home='', current='') {
   ${circularLogo(home)}
   <div class="footer-contact" aria-labelledby="footer-contact-heading">
     <h2 id="footer-contact-heading">Contact us</h2>
-    <address><a href="mailto:evelynzhang@maliekai.net" tabindex="0">evelynzhang@maliekai.net</a><a href="mailto:Zhuzhuo@maliekai.net" tabindex="0">Zhuzhuo@maliekai.net</a></address>
+    <address><a href="mailto:evelynzhang@maliekai.net" tabindex="0">evelynzhang@maliekai.net</a><a href="mailto:zhuzhuo@maliekai.net" tabindex="0">zhuzhuo@maliekai.net</a></address>
   </div>${wholesale}
   <small>© 2026 Malie Kai</small>
 </footer>`;

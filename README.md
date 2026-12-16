@@ -32,7 +32,7 @@ The original gallery contains six multi-photo designs. Resin Photo Frames has on
 
 The owner approved the product photography and digital visuals for website use. Keep the actual front-view photo separate from the Christmas design visualization and the digitally styled scene. Preserve the concept labels on screen and in the enlarged view.
 
-Catalogue requests, Christmas sample inquiries and partnership inquiries open editable email drafts to evelynzhang@maliekai.net. The shared footer also lists Zhuzhuo@maliekai.net. No mail is sent by the site. There is no catalogue download, public pricing, online ordering or payment processing. Confirm commercial terms privately.
+Catalogue requests, Christmas sample inquiries and partnership inquiries open editable email drafts to evelynzhang@maliekai.net. The shared footer also lists zhuzhuo@maliekai.net. No mail is sent by the site. There is no catalogue download, public pricing, online ordering or payment processing. Confirm commercial terms privately.
 
 The donation wording is limited to the owner's stated 1% ocean conservation commitment; it does not name an organization or calculation basis.
 

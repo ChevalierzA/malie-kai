@@ -37,9 +37,10 @@ for (const file of files) {
   const nav = html.match(/<header\b.*?<\/header>/s)?.[0] ?? '';
   const footer = html.match(/<footer\b.*?<\/footer>/s)?.[0] ?? '';
   links(nav, file + ' navigation', routes.map(r => prefix + r));
-  const emailLinks = ['mailto:evelynzhang@maliekai.net', 'mailto:Zhuzhuo@maliekai.net'];
+  const emailLinks = ['mailto:evelynzhang@maliekai.net', 'mailto:zhuzhuo@maliekai.net'];
   const contact = footer.match(/<div class="footer-contact".*?<\/div>/s)?.[0] ?? '';
   assert.deepEqual(hrefs(contact), emailLinks, file + ' contact block should contain only emails');
+  for (const url of emailLinks) assert(contact.includes('>' + url.slice(7) + '</a>'), file + ' email label must match the address');
   const pageLinks = hrefs(footer).filter(url => routes.some(route => url.endsWith(route)));
   assert.deepEqual(pageLinks, file === 'wholesale.html' ? [] : [prefix + 'wholesale.html'], file + ' footer navigation');
   if (prefix === '../') {
