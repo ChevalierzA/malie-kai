@@ -80,15 +80,16 @@ const story = `<section id="story" class="memories" aria-label="Made for memorie
         <div class="book-back" aria-hidden="true"><span class="book-tab">Malie Kai</span></div>
         <div id="book-pages" class="book-pages">
           <article class="book-page" id="book-page-moments" aria-labelledby="story-heading">
-            <button class="book-page-open" type="button" data-page="0" aria-label="Read Made for the Moments Worth Keeping">
-              <span class="book-preview-title">Moments<br> Worth Keeping.</span>
+            <button class="book-page-open" type="button" data-page="0" aria-label="Read Why Frames?">
+              <span class="book-preview-title">Why<br> Frames?</span>
               <img src="assets/images/hero-800.webp" width="800" height="474" alt="" loading="lazy" decoding="async">
               <span class="book-preview-action" aria-hidden="true">${expandPage}</span>
             </button>
             <div class="book-page-content">
-              <h2 id="story-heading" tabindex="-1">Made for the<br> Moments<br> <em>Worth Keeping.</em></h2>
-              <p>Thoughtfully designed keepsake frames and home décor, inspired by the calm of the sea and the moments we share.</p>
-              <div class="book-page-actions"><a class="memories-link" href="#collection">Explore the Collection ${arrow}</a><a class="memories-link" href="#book-page-story" data-read-page="1">Read Our Story ${arrow}</a></div>
+              <h2 id="story-heading" tabindex="-1">Why We<br> <em>Make Frames</em></h2>
+              <p>One Christmas, you lift your child to hang the star on the tree. A few years later, she can reach it herself.</p>
+              <p>As Momi’s parents, we love what happens when you put those two photos side by side. You see the years in between. That’s what we make our frames to hold.</p>
+              <div class="book-page-actions"><a class="memories-link" href="#book-page-story" data-read-page="1">The Story Behind Our Name ${arrow}</a></div>
               <img class="book-page-picture" src="assets/images/hero-800.webp" width="800" height="474" alt="Christmas keepsake frame in a warmly lit family room" loading="lazy" decoding="async">
             </div>
           </article>
