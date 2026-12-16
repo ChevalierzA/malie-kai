@@ -2,36 +2,20 @@
   "title": "Wholesale & Retail Partnerships | Malie Kai",
   "meta": "Request the Malie Kai resin photo frame catalogue, ask about a Christmas Frame sample or discuss a retail partnership for your store.",
   "heading": "Wholesale & Retail Partnerships",
-  "homeLabel": "For retailers",
-  "homeIntro": "Request our resin frame catalogue, ask about a Christmas Frame sample or tell us about your store.",
-  "homeCTA": "Explore wholesale",
   "heroLabel": "For retail buyers",
   "heroIntro": "Our first resin photo frame celebrates Christmas. Request the catalogue for product photos, dimensions and a preview of future designs.",
   "firstLabel": "First release",
   "firstTitle": "The Christmas Frame",
   "firstText": "A red bow sits above a single landscape photo. The frame has no date, so you can bring it out each December and slip a new picture in from the back.",
-  "specs": [
-    [
-      "Photo",
-      "One 6 × 4 in landscape photo"
-    ],
-    [
-      "Material",
-      "Molded resin"
-    ],
-    [
-      "Display",
-      "Freestanding tabletop frame"
-    ],
-    [
-      "Frame size",
-      "Approx. 26.5 × 15.5 cm (W × H)"
-    ],
-    [
-      "Product reference",
-      "MK-PF-C26-S-01"
-    ]
-  ],
+  "frameIntro": "A new photo for the mantel each Christmas. The frame has no date, so just slide a fresh picture in from the back.",
+  "detailsLabel": "Frame details",
+  "specs": {
+    "photo": ["Photo", "One 6 × 4 in landscape photo"],
+    "material": ["Material", "Molded resin"],
+    "display": ["Display", "Freestanding tabletop frame"],
+    "size": ["Frame size", "Approx. 26.5 × 15.5 cm (W × H)"],
+    "reference": ["Product reference", "MK-PF-C26-S-01"]
+  },
   "futureLabel": "A first look",
   "futureTitle": "Future designs",
   "futureText": "These concepts are not in production. The years on the frames are part of the artwork. No release dates are confirmed.",
@@ -59,13 +43,11 @@
   ],
   "collectionTitle": "Resin Photo Frames",
   "collectionMeta": "Explore the Malie Kai Christmas resin photo frame and preview three designs for Halloween, Thanksgiving and graduation.",
-  "collectionIntro": "One photo, framed by the little details of the day. Our first design brings a Christmas tree, a stocking and a tiny gingerbread friend to the mantel.",
   "homeKicker": "New collection",
   "homeDesignName": "Christmas",
   "homePreviewNote": "Illustrative year",
   "homeSeriesLink": "Explore resin frames",
   "filterLabel": "Choose a Christmas Frame view",
-  "photoNote": "See the product photo for the frame’s finish and details.",
   "viewLabel": "View larger image",
   "views": [
     {

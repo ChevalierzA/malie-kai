@@ -68,7 +68,23 @@ for (const [i, file] of routes.entries()) {
   }
 }
 
-const drafts = hrefs(read('wholesale.html')).filter(h => /^mailto:.*\?/i.test(h)).map(h => new URL(h));
+const resin = read('resin-frames.html');
+const wholesale = read('wholesale.html');
+const rows = html => [...html.matchAll(/<dt>(.*?)<\/dt><dd>(.*?)<\/dd>/g)].map(([,name,value]) => [name,value]);
+const allSpecs = rows(wholesale);
+assert.deepEqual(allSpecs.map(([name]) => name), ['Photo', 'Material', 'Display', 'Frame size', 'Product reference']);
+assert.doesNotMatch(wholesale, /<details\b/);
+assert.doesNotMatch(resin, /id="wholesale"|class="rf-retail"/);
+const disclosure = resin.match(/<details><summary>Frame details<\/summary>(.*?)<\/details>/s);
+assert(disclosure, 'Frame details should start closed');
+const essentials = resin.match(/<div class="rf-essentials">(.*?)<details>/s)?.[1] ?? '';
+const visible = new Set(['Photo', 'Display']);
+for (const [name, value] of allSpecs) {
+  assert.equal(essentials.includes(value), visible.has(name), name + ' has the wrong visibility');
+}
+assert.deepEqual(rows(disclosure[1]), allSpecs.filter(([name]) => !visible.has(name)));
+assert.deepEqual(rows(resin), rows(disclosure[1]), 'Only show the remaining specs in Frame details');
+const drafts = hrefs(wholesale).filter(h => /^mailto:.*\?/i.test(h)).map(h => new URL(h));
 assert.equal(drafts.length, 3, 'Expected three wholesale email drafts');
 const subjects = new Set();
 for (const {pathname, searchParams: params} of drafts) {

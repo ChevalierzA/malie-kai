@@ -18,6 +18,7 @@ at `http://127.0.0.1:52191/`. `docs/COLLECTION.md` records its tuned parameters 
 
 - `data/products.json` contains the six multi-photo gallery designs. Its four-opening Christmas tree is distinct from the one-photo resin frame.
 - `data/resin.json` is the shared source for the resin page, the wholesale page, image descriptions, status text and email drafts. `tools/resin.mjs` renders the new sections. Keep these separate from the existing gallery.
+- The resin page uses `frameIntro` and shows photo format and display type beside the gallery. A native Frame details disclosure holds the other three specifications. The wholesale page uses `firstText` and displays all five specifications from the same data.
 - `dist/resin.css` styles the additions. `dist/resin.js` adds thumbnails and a zoomable viewer. Use the arrow keys to change images and Escape to close. While zoomed in, focus the image area to pan with the arrow keys. Without JavaScript, all images and direct links remain available. The homepage menu intercepts only nonempty fragment links.
 - `tools/build-pages.mjs` generates ten HTML files including the homepage, six frame pages, resin collection, wholesale page and 404 page. Run `node tools/build-pages.mjs` after content, template or versioned asset changes. Edit the source before regenerating HTML.
 - `dist/styles.css` and `dist/app.js` are the authored stylesheet and progressive mobile navigation.

@@ -91,14 +91,9 @@
     .rf-strip.is-ready .rf-panel>img {transition:top var(--rf-time) var(--ease),transform var(--rf-time) var(--ease)}
   }
 }
-.rf-retail {display:flex; gap:32px; align-items:center; justify-content:space-between; border-top:1px solid var(--rf-line); padding-block:clamp(44px,4vw,64px)}
-.rf-retail h2 {font-size:clamp(2rem,3vw,3rem)}
-.rf-retail .rf-button {flex-shrink:0}
-.rf-retail p {max-width:62ch}
 .rf-feature {padding-top:clamp(36px,3.7vw,64px)}
-.rf-heading {display:grid;grid-column:1/-1;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);column-gap:clamp(32px,5vw,84px);align-items:end;margin-bottom:clamp(32px,3vw,48px)}
-.rf-heading h1 {grid-column:1; margin-top:10px}
-.rf-heading p:last-child {grid-area:1/2/3/3;align-self:center}
+.rf-heading {grid-column:1/-1;margin-bottom:clamp(32px,3vw,48px)}
+.rf-heading h1 {margin:10px 0 0}
 .rf-images {display:grid;gap:24px}
 .rf-photo {margin:0}
 .rf-photo[hidden],.rf [hidden],.rf-dialog [hidden] {display:none}
@@ -113,7 +108,16 @@
 .rf-controls img {width:58px;height:auto;aspect-ratio:3/2;border-radius:6px;object-fit:contain;background:white;box-shadow:0 0 0 1px #243f3424}
 .rf-controls button[aria-pressed=true] {color:var(--rf-dark);border-color:var(--rf-dark);font-weight:600}
 .rf-controls button:hover,.rf-dialog button:hover {text-decoration:underline;text-underline-offset:4px}
-.rf .rf-note {font-size:.875rem;margin-top:12px;color:var(--muted)}
+.rf-essentials {display:grid;gap:10px;margin:23px 0;color:var(--rf-dark)}
+.rf-essentials div {display:flex;align-items:center;gap:12px;line-height:1.5}
+.rf-essentials svg {width:22px;height:22px;flex:none;fill:none;stroke:var(--rf-sage);stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round}
+.rf-details details {border-block:1px solid var(--rf-line);margin-bottom:12px}
+.rf-details summary {display:flex;justify-content:space-between;align-items:center;cursor:pointer;padding:14px 0;font-weight:600}
+.rf-details summary::-webkit-details-marker {display:none}
+.rf-details summary::after {content:"+";font-size:23px;line-height:1;font-weight:400}
+.rf-details details[open] summary::after {content:"−"}
+.rf-details .rf-specs {margin:0;font-size:.9375rem}
+.rf-details .rf-specs div:last-child {border-bottom:0}
 .rf-specs {container-type:inline-size;margin:22px 0 12px;font-size:1rem}
 .rf-specs div {display:grid;grid-template-columns:34% minmax(0,1fr);gap:14px;border-top:1px solid var(--rf-line);padding:10px 0;overflow-wrap:anywhere}
 .rf-specs div:last-child {border-bottom:1px solid var(--rf-line)}
@@ -176,14 +180,12 @@ html:has(.rf-dialog[open]) {overflow:hidden}
   .rf-trade img {height:auto;border-radius:14px}
   .rf-trade figcaption {position:static;background:transparent;color:var(--white);padding:8px 0 0}
   .rf-actions {flex-direction:column;align-items:flex-start;gap:6px}
-  .rf-retail {flex-wrap:wrap}
   .rf-controls button {flex-direction:column;gap:6px;font-size:.875rem}
   .rf-controls img {width:76px}
 }
 @media (min-width:701px) and (max-width:920px) {
-  .rf-feature,.rf-heading {grid-template-columns:repeat(2,minmax(0,1fr))}
-  .rf-info {display:contents}
-  .rf-details,.rf-model>div:last-child {grid-column:1/-1}
+  .rf-feature {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rf-model>div:last-child {grid-column:1/-1}
   .rf-model .rf-photo {grid-row:1}
   .rf-model>div:first-child {align-self:center}
   .rf-ideas .rf-expand span {width:24px;height:24px;right:4px;top:4px}
@@ -191,10 +193,10 @@ html:has(.rf-dialog[open]) {overflow:hidden}
 }
 @media (max-width:700px) {
   .rf {--rf-space:46px}
-  .rf-retail,.rf-feature,.rf-heading,.rf-lead,.rf-ideas,.rf-trade,.rf-model,.rf-contact {display:flex;flex-direction:column;align-items:stretch;gap:24px}
-  .rf-feature {padding-top:32px;gap:32px}
-  .rf-heading {gap:0;margin:0}
-  .rf-heading h1 {margin:10px 0 16px}
+  .rf-feature,.rf-lead,.rf-ideas,.rf-trade,.rf-model,.rf-contact {display:flex;flex-direction:column;align-items:stretch;gap:24px}
+  .rf-feature {padding-top:32px}
+  .rf-heading {margin:0}
+  .rf-essentials {margin:18px 0}
   .rf h1,.rf-home h2 {font-size:clamp(2.05rem,9.6vw,2.875rem)}
   .rf h2 {font-size:clamp(1.9rem,8.6vw,2.6rem);margin:10px 0 16px}
   .rf img {border-radius:12px}

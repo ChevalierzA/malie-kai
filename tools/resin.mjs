@@ -19,8 +19,13 @@ export function resinSections(data, esc, arrow) {
       <a class="rf-expand" href="${src(v)}" aria-label="${esc(d.viewLabel + ' — ' + caption)}" data-caption="${esc(caption)}">${image(v, eager)}<span>${zoomIcon}</span></a>
       <figcaption>${esc(v.caption || d.caption)}</figcaption></figure>`;
   }
-  const details = `<dl class="rf-specs">${d.specs.map(([term,value]) =>
+  const specs = rows => `<dl class="rf-specs">${rows.map(([term,value]) =>
     `<div><dt>${esc(term)}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>`;
+  const {photo: photoSpec, display, ...moreSpecs} = d.specs;
+  const essentials = `<div class="rf-essentials">
+    <div><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="1.5"/><path d="m3 17 6-6 5.5 5.5 3.5-3.6 4 4"/><circle cx="15.8" cy="9.5" r="1.5"/></svg>${esc(photoSpec[1])}</div>
+    <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 20h20M5 20 10 4h2.5l-5 16zM11.5 8l7 12h-3l-5-8.5"/></svg>${esc(display[1])}</div>
+  </div>`;
   const concepts = `<section id="concepts" class="rf-future" aria-labelledby="concept-heading">
     <div class="rf-wrap">
       <div class="rf-lead"><div>${label(d.futureLabel)}<h2 id="concept-heading">${esc(d.futureTitle)}</h2></div>
@@ -30,10 +35,6 @@ export function resinSections(data, esc, arrow) {
         <h3>${esc(v.name)}</h3><p>${esc(v.copy)}</p>
       </article>`).join('')}</div>
     </div>
-  </section>`;
-  const retail = `<section id="wholesale" class="rf rf-wrap rf-retail" aria-labelledby="retail-heading">
-    <div>${label(d.homeLabel)}<h2 id="retail-heading">${esc(d.heading)}</h2><p>${esc(d.homeIntro)}</p></div>
-    ${link('wholesale.html',d.homeCTA,'rf-button')}
   </section>`;
   function panel(view) {
     const first = view === design;
@@ -63,19 +64,22 @@ export function resinSections(data, esc, arrow) {
   </section>`;
   const resin = `<main id="main" class="rf">
     <section class="rf-wrap rf-feature" aria-labelledby="resin-title">
-      <div class="rf-heading">${label(d.homeKicker)}<h1 id="resin-title">${esc(d.collectionTitle)}</h1>
-        <p>${esc(d.collectionIntro)}</p></div>
+      <div class="rf-heading">${label(d.homeKicker)}<h1 id="resin-title">${esc(d.collectionTitle)}</h1></div>
       <div class="rf-gallery">
         <div class="rf-images" aria-live="polite">${d.views.map((v,i) => photo(v,i===0)).join('')}</div>
         <div class="rf-controls" role="group" aria-label="${esc(d.filterLabel)}" hidden>
           ${d.views.map((v,i) => `<button type="button" aria-pressed="${i===0}"><img src="${src(v)}" alt="" width="60" height="40" loading="lazy">${esc(v.label)}</button>`).join('')}
         </div>
-        <p class="rf-note">${esc(d.photoNote)}</p>
       </div>
-      <div class="rf-info"><div>${label(d.firstLabel)}<h2>${esc(d.firstTitle)}</h2><p>${esc(d.firstText)}</p></div>
-        <div class="rf-details">${details}${link('wholesale.html', d.retailLink)}</div></div>
+      <div class="rf-info"><div>${label(d.firstLabel)}<h2>${esc(d.firstTitle)}</h2><p>${esc(d.frameIntro)}</p></div>
+        <div class="rf-details">
+          ${essentials}
+          <details><summary>${esc(d.detailsLabel)}</summary>${specs(Object.values(moreSpecs))}</details>
+          ${link('wholesale.html', d.retailLink)}
+        </div>
+      </div>
     </section>
-    ${concepts}${retail}
+    ${concepts}
   </main>`;
   const trade = `<main id="main" class="rf">
     <section class="rf-trade" aria-labelledby="buyer-heading">
@@ -85,7 +89,7 @@ export function resinSections(data, esc, arrow) {
     </section>
     <section class="rf-wrap rf-model" aria-labelledby="model-heading">
       <div>${label(d.firstLabel)}<h2 id="model-heading">${esc(d.firstTitle)}</h2><p>${esc(d.firstText)}</p></div>
-      ${photo(product)}<div>${details}${link('resin-frames.html',d.resinBack)}</div>
+      ${photo(product)}<div>${specs(Object.values(d.specs))}${link('resin-frames.html',d.resinBack)}</div>
     </section>
     ${concepts}
     <section class="rf-wrap rf-contact" aria-labelledby="contact-heading">
