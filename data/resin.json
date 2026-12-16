@@ -6,7 +6,6 @@
   "heroIntro": "Our first resin photo frame celebrates Christmas. Request the catalogue for product photos, dimensions and a preview of future designs.",
   "firstLabel": "First release",
   "firstTitle": "The Christmas Frame",
-  "firstText": "A red bow sits above a single landscape photo. The frame has no date, so you can bring it out each December and slip a new picture in from the back.",
   "frameIntro": "A new photo for the mantel each Christmas. The frame has no date, so just slide a fresh picture in from the back.",
   "detailsLabel": "Frame details",
   "specs": {
@@ -96,6 +95,7 @@
     }
   ],
   "caption": "Concept preview",
-  "resinBack": "Explore the resin collection",
+  "sampleLink": "Sample inquiry",
+  "catalogueLink": "Request catalogue",
   "retailLink": "Wholesale inquiries"
 }

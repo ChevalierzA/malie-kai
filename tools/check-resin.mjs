@@ -69,36 +69,99 @@ for (const [i, file] of routes.entries()) {
 
 const resin = read('resin-frames.html');
 const wholesale = read('wholesale.html');
-const rows = html => [...html.matchAll(/<dt>(.*?)<\/dt><dd>(.*?)<\/dd>/g)].map(([,name,value]) => [name,value]);
-const allSpecs = rows(wholesale);
-assert.deepEqual(allSpecs.map(([name]) => name), ['Photo', 'Material', 'Display', 'Frame size', 'Product reference']);
-assert.doesNotMatch(wholesale, /<details\b/);
+const data = JSON.parse(read('../data/resin.json'));
+const {photo, display, material, size, reference} = data.specs;
+const [design, product, scene] = data.views;
+assert.deepEqual([photo, material, display, size, reference].map(([name]) => name),
+  ['Photo', 'Material', 'Display', 'Frame size', 'Product reference']);
+assert.deepEqual(data.views.map(v => v.file), ['resin-christmas.webp', 'resin-front.jpg', 'resin-scene.jpg']);
 assert.doesNotMatch(resin, /id="wholesale"|class="rf-retail"/);
-const disclosure = resin.match(/<details><summary>Frame details<\/summary>(.*?)<\/details>/s);
-assert(disclosure, 'Frame details should start closed');
-const essentials = resin.match(/<div class="rf-essentials">(.*?)<details>/s)?.[1] ?? '';
-const visible = new Set(['Photo', 'Display']);
-for (const [name, value] of allSpecs) {
-  assert.equal(essentials.includes(value), visible.has(name), name + ' has the wrong visibility');
+
+// Compare text and attributes independently of template indentation.
+const text = html => html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
+  .replaceAll('&#39;', "'").replaceAll('&quot;', '"').replaceAll('&amp;', '&');
+const rows = html => [...html.matchAll(/<dt>(.*?)<\/dt>\s*<dd>(.*?)<\/dd>/gs)]
+  .map(([,name,value]) => [text(name),text(value)]);
+function section(html, name) {
+  const matches = (html.match(/<section\b.*?<\/section>/gs) ?? [])
+    .filter(s => s.match(/^<section\b[^>]*class="([^"]+)"/)?.[1].split(/\s+/).includes(name));
+  assert.equal(matches.length, 1, 'Expected one .' + name + ' section');
+  return matches[0];
 }
-assert.deepEqual(rows(disclosure[1]), allSpecs.filter(([name]) => !visible.has(name)));
-assert.deepEqual(rows(resin), rows(disclosure[1]), 'Only show the remaining specs in Frame details');
+function checkFeature(html, views, open) {
+  const feature = section(html, 'rf-feature');
+  const gallery = feature.match(/<div class="rf-gallery">(.*?)<div class="rf-info">/s)?.[1];
+  assert(gallery, 'Expected a product gallery followed by product information');
+  const figures = gallery.match(/<figure\b.*?<\/figure>/gs) ?? [];
+  const buttons = gallery.match(/<button\b.*?<\/button>/gs) ?? [];
+  assert.equal(figures.length, 3);
+  assert.equal(buttons.length, 3);
+  for (const [i, view] of views.entries()) {
+    const source = 'assets/images/' + view.file;
+    assert.deepEqual(hrefs(figures[i]), [source], 'Wrong original image at position ' + i);
+    assert.equal(figures[i].match(/<img\b[^>]*src="([^"]+)"/)?.[1], source.replace(/\.\w+$/, '-800.webp'));
+    assert.equal(text(figures[i]), view.caption);
+    assert.equal(text(buttons[i]), view.label);
+    assert.equal(buttons[i].match(/aria-pressed="(\w+)"/)?.[1], String(i === 0));
+    assert.equal(buttons[i].match(/<img\b[^>]*src="([^"]+)"/)?.[1], source.replace(/\.\w+$/, '-256.webp'));
+  }
+  const info = feature.split('<div class="rf-info">')[1];
+  assert(text(info).includes(data.frameIntro), 'Use the same Christmas frame introduction on both pages');
+  const essentials = info.match(/<div class="rf-essentials">(.*?)<details\b/s)?.[1] ?? '';
+  assert.equal(text(essentials), photo[1] + ' ' + display[1], 'Show the photo and display essentials');
+  assert.equal(html.match(/<details\b/g)?.length, 1, 'Expected a single Frame details disclosure');
+  const details = info.match(/<details\b([^>]*)>\s*<summary>(.*?)<\/summary>(.*?)<\/details>/s);
+  assert(details, 'Missing Frame details');
+  assert.equal(text(details[2]), data.detailsLabel);
+  assert.equal(/\bopen\b/.test(details[1]), open, 'Only wholesale should start with Frame details open');
+  assert.deepEqual(rows(details[3]), [material, size, reference]);
+  assert.deepEqual(rows(html), rows(details[3]), 'Only show the remaining specs in Frame details');
+  return info.slice(details.index + details[0].length);
+}
+const retailLinks = checkFeature(resin, [design, product, scene], false);
+const buyerLinks = checkFeature(wholesale, [product, design, scene], true);
+assert.deepEqual(hrefs(retailLinks), ['/wholesale']);
+assert.equal(text(retailLinks), data.retailLink);
+
+const hero = section(wholesale, 'rf-trade');
+const contact = section(wholesale, 'rf-contact');
 assert.match(wholesale, /Ask about a Christmas sample/);
 assert.equal(wholesale.match(/class="rf-email"/g)?.length, 2);
 assert.match(wholesale, /src="wholesale\.js\?v=/);
+for (const block of [hero, contact]) {
+  const copy = block.match(/<div class="rf-email">(.*?)<\/div>/s)?.[1] ?? '';
+  assert.deepEqual(hrefs(copy), ['mailto:evelynzhang@maliekai.net']);
+  assert.match(copy, /<button\b[^>]*>.*?Copy email\s*<\/button>/s);
+  assert.match(copy, /role="status"/);
+}
+
+// Five links reuse three drafts. Check the intent, label and placement of each.
+const draftLinks = html => (html.match(/<a\b[^>]*href="mailto:[^"]*\?[^"]*"[^>]*>.*?<\/a>/gs) ?? []);
+const heroLinks = draftLinks(hero);
+const productLinks = draftLinks(buyerLinks);
+const contactLinks = draftLinks(contact);
+assert.deepEqual(heroLinks.map(text), [data.actions[0][0], data.actions[1][0]]);
+assert.deepEqual(productLinks.map(text), [data.sampleLink, data.catalogueLink]);
+assert.deepEqual(contactLinks.map(text), [data.actions[2][0]]);
+assert.deepEqual(hrefs(buyerLinks), hrefs(heroLinks.join('')).reverse(), 'Reuse sample and catalogue drafts without a return link');
+for (const link of productLinks) assert.match(link, /class="rf-link"/);
 const drafts = hrefs(wholesale).filter(h => /^mailto:.*\?/i.test(h)).map(h => new URL(h));
-assert.equal(drafts.length, 3, 'Expected three wholesale email drafts');
+assert.equal(drafts.length, 5, 'Expected five wholesale inquiry links');
 const subjects = new Set();
-for (const {pathname, searchParams: params} of drafts) {
+const actionOrder = [0, 1, 1, 0, 2];
+for (const [i, {pathname, searchParams: params}] of drafts.entries()) {
   assert.equal(pathname, 'evelynzhang@maliekai.net');
   assert.deepEqual([...params.keys()].sort(), ['body', 'subject']);
   const subject = params.get('subject').trim();
   const body = params.get('body');
   assert(subject && !/[\r\n]/.test(subject), 'Invalid email subject');
   assert(body.trim() && body.includes('\r\n') && !/[\r\n]/.test(body.replaceAll('\r\n', '')), 'Expected CRLF lines');
+  const [, expectedSubject, expectedBody] = data.actions[actionOrder[i]];
+  assert.equal(subject, expectedSubject);
+  assert.equal(body, expectedBody.replace(/\r?\n/g, '\r\n'));
   subjects.add(subject);
 }
 assert.equal(subjects.size, 3, 'Use distinct email subjects');
 assert.match(drafts[1].searchParams.get('body'), /MK-PF-C26-S-01/, 'Only the Christmas frame has a sample inquiry');
 assert(!drafts.some(d => /Halloween|Thanksgiving|Graduation/i.test(d.searchParams.get('body'))));
-console.log('Verified resin and wholesale pages, navigation, concept labels and three email drafts.');
+console.log('Verified both product galleries, specifications, navigation, concept labels and five links to three email drafts.');

@@ -23,8 +23,8 @@
 .rf-link:hover {text-decoration-thickness:2px}
 .rf-link svg,.rf-button svg {width:21px; height:21px}
 .rf-link svg {transform:rotate(-45deg)}
-.rf :is(.rf-gallery,.rf-info,.rf-ideas article,.rf-model>*,.rf-contact>*) {min-width:0}
-.rf-model,.rf-contact,.rf-feature {display:grid; grid-template-columns:minmax(0,1.18fr) minmax(0,1fr); align-items:center; gap:0 clamp(32px,5vw,84px); padding-block:var(--rf-space)}
+.rf :is(.rf-gallery,.rf-info,.rf-ideas article,.rf-contact>*) {min-width:0}
+.rf-contact,.rf-feature {display:grid; grid-template-columns:minmax(0,1.18fr) minmax(0,1fr); align-items:center; gap:0 clamp(32px,5vw,84px); padding-block:var(--rf-space)}
 
 /* The new collection uses landscape artwork. Without JS, show all four. */
 .rf-home {padding-block:var(--section-space) var(--section-tail);color:var(--rf-dark);container-type:inline-size}
@@ -100,7 +100,8 @@
 @container (max-width:9.5rem) {
   .rf-caption h3 {font-size:1.25rem}
 }
-.rf-feature {padding-top:clamp(36px,3.7vw,64px)}
+.rf-feature {align-items:start}
+.rf-feature:not(.rf-model) {padding-top:clamp(36px,3.7vw,64px)}
 .rf-heading {grid-column:1/-1;margin-bottom:clamp(32px,3vw,48px)}
 .rf-heading h1 {margin:10px 0 0}
 .rf-images {display:grid;gap:24px}
@@ -151,10 +152,9 @@
 .rf-trade .rf-button {background:var(--rf-gold);color:var(--rf-dark)}
 .rf-trade .rf-button:hover {background:#e5c88e}
 .rf-trade a:focus-visible {outline-color:var(--white)}
-.rf-model {grid-template-columns:repeat(2,minmax(0,1fr))}
-.rf-model .rf-photo {grid-area:1/1/3/2}
-.rf-model>div:first-child {align-self:end}
-.rf-model>div:last-child {align-self:start}
+.rf-buyer-links {display:flex;flex-wrap:wrap;gap:0 clamp(16px,2vw,32px)}
+.rf-buyer-links .rf-link {gap:7px}
+.rf-buyer-links svg {flex:none;width:18px;height:18px}
 .rf-contact-actions {display:flex;flex-direction:column;align-items:flex-start;gap:12px}
 .rf-email {display:flex;flex-wrap:wrap;align-items:center;gap:0 15px;max-width:100%;font-size:.9375rem}
 .rf-email a {padding-block:10px;overflow-wrap:anywhere;user-select:all}
@@ -217,16 +217,13 @@ html:has(.rf-dialog[open]) {overflow:hidden}
 }
 @media (min-width:701px) and (max-width:920px) {
   .rf-feature {grid-template-columns:repeat(2,minmax(0,1fr))}
-  .rf-model>div:last-child {grid-column:1/-1}
-  .rf-model .rf-photo {grid-row:1}
-  .rf-model>div:first-child {align-self:center}
   .rf-ideas .rf-expand span {width:24px;height:24px;right:4px;top:4px}
   .rf-ideas .rf-expand svg {width:15px;height:15px}
 }
 @media (max-width:700px) {
   .rf {--rf-space:46px}
-  .rf-feature,.rf-lead,.rf-ideas,.rf-trade,.rf-model,.rf-contact {display:flex;flex-direction:column;align-items:stretch;gap:24px}
-  .rf-feature {padding-top:32px}
+  .rf-feature,.rf-lead,.rf-ideas,.rf-trade,.rf-contact {display:flex;flex-direction:column;align-items:stretch;gap:24px}
+  .rf-feature:not(.rf-model) {padding-top:32px}
   .rf-heading {margin:0}
   .rf-essentials {margin:18px 0}
   .rf h1,.rf-home h2 {font-size:clamp(2.05rem,9.6vw,2.875rem)}
@@ -246,8 +243,6 @@ html:has(.rf-dialog[open]) {overflow:hidden}
   .rf-trade figcaption {color:var(--ink);background:var(--paper);padding:9px 6% 11px}
   .rf-actions {margin-top:22px}
   .rf-actions .rf-link,.rf-email {align-self:center;justify-content:center;text-align:center}
-  .rf-model>div:first-child,.rf-model>div:last-child {align-self:stretch}
-  .rf-model .rf-specs {margin-top:0}
   .rf-dialog {width:100%;padding:4px 0}
   .rf-tools {padding-inline:14px;gap:6px;font-size:.875rem}
   .rf-tools button {font-size:.875rem}

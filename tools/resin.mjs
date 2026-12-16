@@ -15,8 +15,7 @@ export function resinSections(data, esc, arrow) {
     panel: '(max-width: 700px) 88vw, (max-width: 1534px) calc(50.29vw - 20.57px), 751px',
     gallery: '(max-width: 700px) 88vw, (max-width: 920px) 41.5vw, (max-width: 1534px) 45vw, 690px',
     concept: 'auto, (max-width: 700px) 88vw, (max-width: 1534px) 28vw, 428px',
-    trade: '(max-width: 700px) 100vw, (max-width: 1100px) 44vw, 50vw',
-    model: 'auto, (max-width: 700px) 88vw, (max-width: 1534px) 41.5vw, 637px'
+    trade: '(max-width: 700px) 100vw, (max-width: 1100px) 44vw, 50vw'
   };
   function image(v, slot, eager = false) {
     const width = v.width || 1536;
@@ -27,10 +26,10 @@ export function resinSections(data, esc, arrow) {
   const label = text => `<p class="rf-kicker">${esc(text)}</p>`;
   const conceptId = view => 'concept-' + view.name.toLowerCase();
   const link = (url, text, style = 'rf-link') => `<a class="${style}" href="${esc(url)}">${esc(text)}${arrow}</a>`;
-  function inquiry(index, style = 'rf-button') {
+  function inquiry(index, style = 'rf-button', shortLabel) {
     const [text, subject, body] = d.actions[index];
     const encoded = encodeURIComponent(body.replace(/\r?\n/g, '\r\n'));
-    return link(`mailto:${d.email}?subject=${encodeURIComponent(subject)}&body=${encoded}`, text, style);
+    return link(`mailto:${d.email}?subject=${encodeURIComponent(subject)}&body=${encoded}`, shortLabel ?? text, style);
   }
   const zoomIcon = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 4h6v6m-7 1 7-7M10 20H4v-6m7-1-7 7"/></svg>';
   function photo(v, slot, eager = false) {
@@ -82,23 +81,31 @@ export function resinSections(data, esc, arrow) {
     </div>
     <ul class="rf-strip" aria-labelledby="resin-entry-title">${[design,...d.concepts].map(panel).join('')}</ul>
   </section>`;
-  const resin = `<main id="main" class="rf">
-    <section class="rf-wrap rf-feature" aria-labelledby="resin-title">
-      <div class="rf-heading">${label(d.homeKicker)}<h1 id="resin-title">${esc(d.collectionTitle)}</h1></div>
+  function frameFeature({wholesale = false} = {}) {
+    // The same order drives the initial image, thumbnails, lightbox and no-script links.
+    const views = wholesale ? [product, ...d.views.filter(v => v !== product)] : d.views;
+    const heading = wholesale ? '' : `<div class="rf-heading">${label(d.homeKicker)}<h1 id="resin-title">${esc(d.collectionTitle)}</h1></div>`;
+    const actions = wholesale
+      ? `<div class="rf-buyer-links">${inquiry(1, 'rf-link', d.sampleLink)}${inquiry(0, 'rf-link', d.catalogueLink)}</div>`
+      : link('wholesale.html', d.retailLink);
+    return `<section class="rf-wrap rf-feature${wholesale ? ' rf-model' : ''}" aria-labelledby="${wholesale ? 'model-heading' : 'resin-title'}">${heading}
       <div class="rf-gallery">
-        <div class="rf-images" aria-live="polite">${d.views.map((v,i) => photo(v,'gallery',i===0)).join('')}</div>
+        <div class="rf-images" aria-live="polite">${views.map(v => photo(v, 'gallery', !wholesale && v === design)).join('')}</div>
         <div class="rf-controls" role="group" aria-label="${esc(d.filterLabel)}" hidden>
-          ${d.views.map((v,i) => `<button type="button" aria-pressed="${i===0}"><img src="${variant(v, thumbWidth)}" alt="" width="60" height="40" loading="lazy" decoding="async">${esc(v.label)}</button>`).join('')}
+          ${views.map((v,i) => `<button type="button" aria-pressed="${i===0}"><img src="${variant(v, thumbWidth)}" alt="" width="60" height="40" loading="lazy" decoding="async">${esc(v.label)}</button>`).join('')}
         </div>
       </div>
-      <div class="rf-info"><div>${label(d.firstLabel)}<h2>${esc(d.firstTitle)}</h2><p>${esc(d.frameIntro)}</p></div>
+      <div class="rf-info"><div>${label(d.firstLabel)}<h2 id="model-heading">${esc(d.firstTitle)}</h2><p>${esc(d.frameIntro)}</p></div>
         <div class="rf-details">
           ${essentials}
-          <details><summary>${esc(d.detailsLabel)}</summary>${specs(Object.values(moreSpecs))}</details>
-          ${link('wholesale.html', d.retailLink)}
+          <details${wholesale ? ' open' : ''}><summary>${esc(d.detailsLabel)}</summary>${specs(Object.values(moreSpecs))}</details>
+          ${actions}
         </div>
       </div>
-    </section>
+    </section>`;
+  }
+  const resin = `<main id="main" class="rf">
+    ${frameFeature()}
     ${concepts}
   </main>`;
   const emailOption = `<div class="rf-email">
@@ -112,10 +119,7 @@ export function resinSections(data, esc, arrow) {
         <p>${esc(d.heroIntro)}</p><div class="rf-actions">${inquiry(0)}${inquiry(1,'rf-link')}</div>${emailOption}</div>
       <figure>${image(scene,'trade',true)}<figcaption>${esc(scene.caption)}</figcaption></figure>
     </section>
-    <section class="rf-wrap rf-model" aria-labelledby="model-heading">
-      <div>${label(d.firstLabel)}<h2 id="model-heading">${esc(d.firstTitle)}</h2><p>${esc(d.firstText)}</p></div>
-      ${photo(product,'model')}<div>${specs(Object.values(d.specs))}${link('resin-frames.html',d.resinBack)}</div>
-    </section>
+    ${frameFeature({wholesale: true})}
     ${concepts}
     <section class="rf-wrap rf-contact" aria-labelledby="contact-heading">
       <div>${label(d.contactLabel)}<h2 id="contact-heading">${esc(d.contactTitle)}</h2>
