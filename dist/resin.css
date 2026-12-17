@@ -171,6 +171,68 @@
   .rf-trade .rf-email {margin-top:10px}
 }
 .rf-contact .rf-terms {margin-top:12px;font-size:1rem;color:var(--muted)}
+/* Keep the email draft local to wholesale and usable with a small viewport. */
+.rf-inquiry:not([open]) {display:none}
+.rf-inquiry {
+  width:min(36rem,calc(100% - 24px));max-width:none;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);
+  margin:auto;padding:clamp(18px,4vw,34px);border:0;border-radius:20px;overscroll-behavior:contain;
+  background:var(--paper);color:var(--rf-dark);box-shadow:0 18px 70px #102c2040;line-height:1.5
+}
+.rf-inquiry::backdrop {background:rgba(16,38,30,.60)}
+html:has(.rf-inquiry[open]) {overflow:hidden}
+.rf-inquiry svg {fill:none;width:18px;height:18px}
+.rf-inquiry button,.rf-draft-head,.rf-draft-head .rf-kicker,.rf-draft-actions {display:flex;align-items:center;gap:8px}
+.rf-inquiry button {border:0;background:none;color:inherit;font:600 .875rem/1.4 var(--body);cursor:pointer;min-height:44px;padding:0;justify-content:center}
+.rf-inquiry button:focus-visible {outline-offset:1px;outline-width:2px}
+.rf-inquiry button.is-copied svg {display:none}
+.rf-inquiry button.is-copied::before {content:"";width:14px;height:7px;margin:0 2px 4px;border:solid var(--rf-sage);border-width:0 0 2px 2px;transform:rotate(-45deg)}
+.rf-draft-head {justify-content:space-between;margin:-8px -8px 0 0}
+.rf-draft-head button {width:44px;border-radius:50%}
+.rf-draft-head button svg {width:23px;height:23px}
+.rf-draft-head button:hover,.rf-draft-actions button:hover {background:#e5ebe4}
+.rf .rf-inquiry h2 {font-size:clamp(1.65rem,4.4vw,2.125rem);margin:6px 0 20px}
+.rf-draft-row {display:flex;align-items:center;gap:0 12px;min-height:48px;border-block-start:1px solid var(--rf-line);font-size:.9375rem;flex-wrap:wrap}
+.rf-draft-row strong,.rf-inquiry label {font-size:.9rem;font-weight:600}
+.rf-draft-row strong {width:4rem}
+.rf-draft-row span {flex:1 1 12rem;overflow-wrap:anywhere;user-select:all;padding:8px 0}
+.rf-draft-row button {margin-left:auto;gap:5px;border-radius:6px}
+.rf-draft-row button:hover {text-decoration:underline;text-underline-offset:4px}
+.rf-inquiry label {display:block;border-top:1px solid var(--rf-line);padding:16px 0 8px}
+.rf-inquiry textarea {
+  display:block;width:100%;min-height:7rem;max-height:55vh;resize:vertical;padding:13px 15px;
+  font:400 1rem/1.5 var(--body);color:var(--rf-dark);border:1px solid #a1b1a5;background:var(--white);border-radius:12px
+}
+.rf-inquiry textarea:focus {outline:2px solid var(--rf-sage);outline-offset:2px}
+.rf-inquiry :is(#inquiry-hint,[role=status]) {font-size:.875rem;max-width:none;color:var(--green);margin-top:8px;text-wrap:initial}
+.rf-draft-actions {flex-wrap:wrap;gap:10px;margin-top:20px}
+.rf-draft-actions :is(a,button) {min-height:48px;flex:1 1 12rem;border-radius:25px;font-size:1rem;font-weight:600;padding:10px}
+.rf-draft-actions button {border:1px solid var(--rf-sage)}
+.rf-inquiry [role=status] {margin-top:12px}
+@media (max-width:540px) {
+  .rf-inquiry [role=status] {min-height:3em}
+}
+@media (max-width:480px) {
+  .rf-draft-row {gap:0 6px;font-size:.875rem}
+  .rf-draft-row strong {width:auto}
+  .rf-draft-row span {flex-basis:10rem}
+  .rf-draft-row button {width:44px;font-size:0;gap:0}
+  .rf-draft-actions {margin-top:14px;gap:8px}
+  .rf-inquiry textarea {padding:10px 12px}
+}
+@media (max-height:760px) {
+  .rf-inquiry {padding-block:14px}
+  .rf .rf-inquiry h2 {margin:0 0 10px;font-size:1.55rem}
+  .rf-inquiry label {padding:8px 0 4px}
+  .rf-inquiry textarea {height:clamp(7rem,calc(100dvh - 480px),14rem)}
+  .rf-inquiry :is(#inquiry-hint,[role=status]) {margin-top:5px}
+  .rf-draft-actions {margin-top:10px;gap:6px}
+  .rf-draft-actions :is(a,button) {min-height:44px;padding:8px}
+}
+@media (max-height:620px) {
+  .rf-draft-head {position:absolute;top:10px;right:10px;margin:0}
+  .rf-draft-head .rf-kicker {display:none}
+  .rf .rf-inquiry h2 {display:flex;align-items:center;min-height:36px;padding-right:38px}
+}
 .rf-dialog {color:var(--ink);background:var(--paper);border:0;padding:8px 18px;border-radius:16px;width:min(96vw,1120px,max(580px,108dvh));max-width:none;max-height:96dvh;container-type:inline-size}
 .rf-dialog::backdrop {background:rgba(14,35,25,.8)}
 html:has(.rf-dialog[open]) {overflow:hidden}
@@ -204,7 +266,7 @@ html:has(.rf-dialog[open]) {overflow:hidden}
   .rf-button svg,.rf-expand span {transition:transform .35s var(--ease),background-color .25s ease}
   .rf-button:is(:hover,:focus-visible) svg {transform:translateX(4px)}
   .rf-expand:is(:hover,:focus-visible) span {transform:scale(1.08)}
-  .rf-gallery .rf-photo:not([hidden]),.rf-dialog[open] {animation:rf-show .28s var(--ease)}
+  .rf-gallery .rf-photo:not([hidden]),.rf-dialog[open],.rf-inquiry[open] {animation:rf-show .28s var(--ease)}
   @keyframes rf-show {from {opacity:.65;transform:translateY(4px)}}
 }
 @media (max-width:1100px) {

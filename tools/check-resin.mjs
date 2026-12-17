@@ -33,6 +33,10 @@ assert.equal(products.length, 6);
 const files = ['index.html', '404.html', ...routes.map(r => r.slice(1) + '.html'), ...products.map(p => 'frames/' + p.slug + '.html')];
 for (const file of files) {
   const html = read(file);
+  if (file !== 'wholesale.html') {
+    assert.doesNotMatch(html, /<dialog\b[^>]*(?:\sid="inquiry"|\sclass="rf-inquiry")|\sdata-inquiry=/,
+      file + ' should not include the wholesale inquiry dialog or its triggers');
+  }
   const nav = html.match(/<header\b.*?<\/header>/s)?.[0] ?? '';
   const footer = html.match(/<footer\b.*?<\/footer>/s)?.[0] ?? '';
   links(nav, file + ' navigation', routes);
@@ -135,6 +139,26 @@ for (const block of [hero, contact]) {
   assert.match(copy, /role="status"/);
 }
 
+// The editor enhances the five original links. It must not add a sixth draft.
+const dialogs = wholesale.match(/<dialog\b[^>]*\sid="inquiry"[^>]*>.*?<\/dialog>/gs) ?? [];
+assert.equal(dialogs.length, 1, 'Expected one wholesale inquiry dialog');
+const [dialog] = dialogs;
+assert.match(dialog, /^<dialog\b[^>]*\sclass="rf-inquiry"/);
+assert.match(dialog, /^<dialog\b[^>]*\saria-labelledby="inquiry-title"/);
+assert.match(dialog, /\sid="inquiry-title"/);
+const messages = dialog.match(/<textarea\b[^>]*>/g) ?? [];
+assert.equal(messages.length, 1, 'Expected one editable message');
+assert.match(messages[0], /\sid="inquiry-message"/);
+assert.doesNotMatch(messages[0], /\s(?:readonly|disabled)\b/);
+const copyButtons = dialog.match(/<button\b[^>]*\sdata-copy-(?:address|message)\b[^>]*>/g) ?? [];
+assert.equal(copyButtons.length, 2, 'Use separate buttons to copy the address and the draft');
+for (const action of ['data-copy-address', 'data-copy-message']) {
+  assert.equal(copyButtons.filter(button => button.includes(action)).length, 1, 'Expected one ' + action + ' button');
+}
+const openEmail = dialog.match(/<a\b[^>]*\sdata-open-email\b[^>]*>/g) ?? [];
+assert.equal(openEmail.length, 1, 'Expected one email client link');
+assert.doesNotMatch(openEmail[0], /\shref\b/i, 'Only add an email link after preparing the draft');
+
 // Five links reuse three drafts. Check the intent, label and placement of each.
 const draftLinks = html => (html.match(/<a\b[^>]*href="mailto:[^"]*\?[^"]*"[^>]*>.*?<\/a>/gs) ?? []);
 const heroLinks = draftLinks(hero);
@@ -149,6 +173,8 @@ const drafts = hrefs(wholesale).filter(h => /^mailto:.*\?/i.test(h)).map(h => ne
 assert.equal(drafts.length, 5, 'Expected five wholesale inquiry links');
 const subjects = new Set();
 const actionOrder = [0, 1, 1, 0, 2];
+const triggers = draftLinks(wholesale);
+assert.equal(wholesale.match(/<a\b[^>]*\sdata-inquiry=/g)?.length, 5, 'Only the five draft links open the editor');
 for (const [i, {pathname, searchParams: params}] of drafts.entries()) {
   assert.equal(pathname, 'evelynzhang@maliekai.net');
   assert.deepEqual([...params.keys()].sort(), ['body', 'subject']);
@@ -156,7 +182,9 @@ for (const [i, {pathname, searchParams: params}] of drafts.entries()) {
   const body = params.get('body');
   assert(subject && !/[\r\n]/.test(subject), 'Invalid email subject');
   assert(body.trim() && body.includes('\r\n') && !/[\r\n]/.test(body.replaceAll('\r\n', '')), 'Expected CRLF lines');
-  const [, expectedSubject, expectedBody] = data.actions[actionOrder[i]];
+  const [fullLabel, expectedSubject, expectedBody] = data.actions[actionOrder[i]];
+  const label = triggers[i].match(/^<a\b[^>]*\sdata-inquiry="([^"]+)"/)?.[1] ?? '';
+  assert.equal(text(label), fullLabel, 'Each inquiry dialog needs the full action label');
   assert.equal(subject, expectedSubject);
   assert.equal(body, expectedBody.replace(/\r?\n/g, '\r\n'));
   subjects.add(subject);
@@ -164,4 +192,4 @@ for (const [i, {pathname, searchParams: params}] of drafts.entries()) {
 assert.equal(subjects.size, 3, 'Use distinct email subjects');
 assert.match(drafts[1].searchParams.get('body'), /MK-PF-C26-S-01/, 'Only the Christmas frame has a sample inquiry');
 assert(!drafts.some(d => /Halloween|Thanksgiving|Graduation/i.test(d.searchParams.get('body'))));
-console.log('Verified both product galleries, specifications, navigation, concept labels and five links to three email drafts.');
+console.log('Verified both product galleries, specifications, navigation, concept labels, inquiry dialog and five links to three email drafts.');
