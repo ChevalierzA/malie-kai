@@ -42,95 +42,157 @@
   if (typeof dialog?.showModal !== 'function') return;
 
   const title = dialog.querySelector('h2');
-  const address = dialog.querySelector('[data-recipient]');
-  const subject = dialog.querySelector('[data-subject]');
-  const message = dialog.querySelector('textarea');
-  const openEmail = dialog.querySelector('[data-open-email]');
-  const status = dialog.querySelector('[role="status"]');
-  const guidance = status.textContent;
-  const drafts = new Map();
-  let trigger;
-  const timers = new Map();
-
-  function updateEmail() {
-    const body = message.value.replace(/\n/g, '\r\n');
-    openEmail.href = `mailto:${address.textContent}?subject=${encodeURIComponent(subject.textContent)}&body=${encodeURIComponent(body)}`;
-    status.textContent = guidance;
+  const form = dialog.querySelector('form');
+  const fields = form.querySelector('fieldset');
+  const submit = form.querySelector('[type=submit]');
+  const status = form.querySelector('[role=status]');
+  const success = dialog.querySelector('[data-success]');
+  const message = form.elements.namedItem('message');
+  const messages = new Map();
+  const unseenResults = new Map();
+  const unconfirmed = 'We couldn’t confirm receipt. Your inquiry may still arrive. We’ve kept your details here if you need them.';
+  const sendLabel = submit.textContent;
+  const closeButton = dialog.querySelector('[data-close]');
+  // The published buyer address is fixed by the template, never taken from customer input.
+  const recipient = dialog.querySelector('.rf-alternative a').textContent;
+  const offline = location.protocol === 'file:';
+  if (offline) {
+    submit.disabled = true;
+    submit.textContent = 'Offline preview';
   }
+  let trigger;
+  let returnFocus;
+  let pending = false;
+  let slow = false;
 
   document.querySelectorAll('a[data-inquiry]').forEach(link => {
     link.setAttribute('aria-haspopup', 'dialog');
     link.setAttribute('aria-controls', dialog.id);
     link.addEventListener('click', event => {
       if (event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
-      const mail = new URL(link.href);
+      returnFocus = link;
+      if (pending) {
+        // Reopen the same pending inquiry instead of starting a second request.
+        dialog.showModal();
+        event.preventDefault();
+        return;
+      }
       trigger = link;
-      title.textContent = link.dataset.inquiry;
-      subject.textContent = mail.searchParams.get('subject');
-      message.value = drafts.get(link.href) ?? mail.searchParams.get('body');
+      // Show a late result once, even when the visitor closed the form while waiting.
+      const previous = unseenResults.get(link.href);
+      unseenResults.delete(link.href);
+      const submitted = previous === 'submitted';
+      title.textContent = submitted ? 'Inquiry submitted' : link.dataset.inquiry;
+      status.textContent = offline ? 'This local preview cannot send inquiries.' : previous === 'unknown' ? unconfirmed : '';
+      form.hidden = submitted;
+      success.hidden = !submitted;
+      message.value = messages.get(link.href) ?? link.dataset.message;
       message.setSelectionRange(0, 0);
-      updateEmail();
+      form.querySelectorAll('[required]').forEach(field => field.setCustomValidity(''));
       dialog.showModal();
       event.preventDefault();
       dialog.scrollTop = message.scrollTop = 0;
+      if (submitted) success.focus();
+      if (previous === 'unknown') status.focus();
     });
   });
-
-  message.addEventListener('input', () => {
-    // Keep edits for the same inquiry on this page, including its second entry point.
-    drafts.set(trigger.href, message.value);
-    updateEmail();
-  });
-  openEmail.addEventListener('click', () => {
-    status.textContent = 'If no app opens, copy the address and message into your email service.';
+  form.addEventListener('input', event => {
+    event.target.setCustomValidity('');
+    if (!offline) status.textContent = '';
+    if (event.target === message) messages.set(trigger.href, message.value);
   });
 
-  async function copy(button, field, name) {
-    const body = field === message;
-    const value = body ? message.value : field.textContent;
-    if (!value.trim()) {
-      status.textContent = 'Write a message before copying.';
-      message.focus();
-      return;
-    }
-    const current = trigger;
-    clearTimeout(timers.get(button));
-    button.classList.remove('is-copied');
+  function busy(state) {
+    pending = state;
+    slow = false;
+    fields.disabled = submit.disabled = closeButton.disabled = state;
+    submit.textContent = state ? 'Sending…' : sendLabel;
+    form.setAttribute('aria-busy', String(state));
+  }
+
+  // FormSubmit uses "email" as the reply address. Send only the named fields.
+  async function deliver({name, email, company, phone, message, _subject, _honey}) {
+    const controller = new AbortController();
+    const delay = setTimeout(() => {
+      slow = true;
+      closeButton.disabled = false;
+      status.textContent = 'Still waiting for confirmation. You can close this form, but keep this page open.';
+    }, 6000);
+    const timer = setTimeout(() => controller.abort(), 90000);
     try {
-      await navigator.clipboard.writeText(value);
-      if (!dialog.open || trigger !== current) return;
-      status.textContent = name + ' copied.';
-      button.classList.add('is-copied');
-      timers.set(button, setTimeout(() => button.classList.remove('is-copied'), 2400));
-    } catch {
-      if (!dialog.open || trigger !== current) return;
-      if (body) {
-        message.focus();
-        message.select();
-      } else {
-        selectAddress(field);
+      const response = await fetch('https://formsubmit.co/ajax/' + recipient, {
+        method: 'POST',
+        headers: {'Accept': 'application/json'},
+        credentials: 'omit',
+        referrerPolicy: 'origin',
+        redirect: 'error',
+        signal: controller.signal,
+        // Standard form encoding avoids a separate cross-origin preflight.
+        body: new URLSearchParams({name, email, company, phone, message, _subject, _honey})
+      });
+      if (!response.ok) throw new Error('Request rejected');
+      const result = await response.json();
+      if ((result?.success !== true && result?.success !== 'true') ||
+          /activat|confirm your (email|form)|captcha required/i.test(result.message)) {
+        throw new Error('Submission unconfirmed');
       }
-      status.textContent = 'Please copy the selected ' + name.toLowerCase() + ' manually.';
+    } finally {
+      clearTimeout(delay);
+      clearTimeout(timer);
     }
   }
-  dialog.querySelector('[data-copy-address]').addEventListener('click', e => copy(e.currentTarget, address, 'Email address'));
-  dialog.querySelector('[data-copy-message]').addEventListener('click', e => copy(e.currentTarget, message, 'Message'));
-  dialog.querySelector('[data-close]').addEventListener('click', () => dialog.close());
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (offline || pending || !trigger || form.hidden) return;
+    const draft = Object.fromEntries(new FormData(form));
+    for (const key of ['name','email','company','phone','message']) {
+      draft[key] = draft[key].trim();
+      const field = form.elements.namedItem(key);
+      if (field.required && !draft[key]) {
+        field.setCustomValidity('Please fill in this field.');
+        field.reportValidity();
+        return;
+      }
+    }
+    if (draft._honey) {
+      status.textContent = 'We could not process this inquiry. Please contact us by email.';
+      return;
+    }
+    draft._subject = new URL(trigger.href).searchParams.get('subject');
+    status.textContent = '';
+    busy(true);
+    try {
+      await deliver(draft);
+      form.reset();
+      messages.delete(trigger.href);
+      form.hidden = true;
+      success.hidden = false;
+      title.textContent = 'Inquiry submitted';
+      if (dialog.open) success.focus();
+      else unseenResults.set(trigger.href, 'submitted');
+      dialog.scrollTop = 0;
+    } catch {
+      status.textContent = unconfirmed;
+      if (dialog.open) status.focus();
+      else unseenResults.set(trigger.href, 'unknown');
+    } finally {
+      busy(false);
+    }
+  });
+  const close = () => { if (!pending || slow) dialog.close(); };
+  closeButton.addEventListener('click', close);
+  dialog.querySelector('[data-done]').addEventListener('click', close);
+  dialog.addEventListener('cancel', event => { if (pending && !slow) event.preventDefault(); });
   dialog.addEventListener('click', event => {
     if (event.target !== dialog) return;
     const rect = dialog.getBoundingClientRect();
     if (event.clientX < rect.left || event.clientX > rect.right ||
-        event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
+        event.clientY < rect.top || event.clientY > rect.bottom) close();
   });
   dialog.addEventListener('close', () => {
     if (dialog.open) return;
-    openEmail.removeAttribute('href');
-    for (const [button, timer] of timers) {
-      clearTimeout(timer);
-      button.classList.remove('is-copied');
-    }
-    timers.clear();
-    trigger.focus({preventScroll: true});
-    trigger = null;
+    returnFocus.focus({preventScroll: true});
+    if (!pending) trigger = null;
   });
 })();

@@ -23,6 +23,11 @@
   "contactText": "Share your store name, market and the season you’re buying for. If you have a private label or custom design in mind, include a short brief.",
   "terms": "Sample availability, pricing, minimum orders and lead times are discussed by email for each project.",
   "email": "evelynzhang@maliekai.net",
+  "messages": [
+    "Please send me your resin photo frame catalogue.",
+    "Could you confirm availability, pricing and delivery time for a Christmas Frame sample (MK-PF-C26-S-01)?",
+    "I’d like to discuss a retail partnership with Malie Kai."
+  ],
   "actions": [
     [
       "Request the catalogue",

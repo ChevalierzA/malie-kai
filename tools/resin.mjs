@@ -30,7 +30,7 @@ export function resinSections(data, esc, arrow) {
     const [text, subject, body] = d.actions[index];
     const encoded = encodeURIComponent(body.replace(/\r?\n/g, '\r\n'));
     const href = `mailto:${d.email}?subject=${encodeURIComponent(subject)}&body=${encoded}`;
-    return `<a class="${style}" href="${esc(href)}" data-inquiry="${esc(text)}">${esc(shortLabel ?? text)}${arrow}</a>`;
+    return `<a class="${style}" href="${esc(href)}" data-inquiry="${esc(text)}" data-message="${esc(d.messages[index])}">${esc(shortLabel ?? text)}${arrow}</a>`;
   }
   const zoomIcon = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 4h6v6m-7 1 7-7M10 20H4v-6m7-1-7 7"/></svg>';
   function photo(v, slot, eager = false) {
@@ -116,24 +116,31 @@ export function resinSections(data, esc, arrow) {
     <span role="status"></span>
   </div>`;
   const inquiryDialog = `<dialog class="rf-inquiry" id="inquiry" aria-labelledby="inquiry-title">
-    <div class="rf-draft-head">
-      <p class="rf-kicker"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></svg>Email draft</p>
-      <button type="button" data-close aria-label="Close draft"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+    <div class="rf-inquiry-head">
+      <p class="rf-kicker"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m3 6 9 7 9-7"/></svg>Wholesale inquiry</p>
+      <button type="button" data-close aria-label="Close inquiry"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
     </div>
     <h2 id="inquiry-title"></h2>
-    <div class="rf-draft-row">
-      <strong>To</strong><span data-recipient>${esc(d.email)}</span>
-      <button type="button" data-copy-address aria-label="Copy email address">${copyIcon}Copy</button>
+    <form method="dialog">
+      <fieldset class="rf-fields">
+        <legend class="sr-only">Your contact details and inquiry</legend>
+        <label>Your name<input name="name" autocomplete="name" required maxlength="100"></label>
+        <label>Email address<input name="email" type="email" autocomplete="email" required maxlength="254" autocapitalize="none" spellcheck="false"></label>
+        <label>Store or company <span>(optional)</span><input name="company" autocomplete="organization" maxlength="140"></label>
+        <label>Phone or WhatsApp <span>(optional)</span><input name="phone" type="tel" autocomplete="tel" maxlength="40"></label>
+        <label class="rf-message">Message<textarea name="message" rows="4" id="inquiry-message" required maxlength="3000"></textarea></label>
+        <input type="text" name="_honey" hidden tabindex="-1" autocomplete="off" aria-hidden="true">
+      </fieldset>
+      <p class="rf-fineprint">We’ll use your details to reply. FormSubmit forwards your inquiry to Malie Kai and keeps it for 30 days.</p>
+      <button type="submit" class="rf-button">Send inquiry</button>
+      <p role="status" tabindex="-1"></p>
+      <p class="rf-alternative">Or email <a href="mailto:${esc(d.email)}">${esc(d.email)}</a></p>
+    </form>
+    <div data-success hidden tabindex="-1">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4 10-10"/></svg>
+      <p>Thank you for getting in touch. We’ll reply to the email address you provided.</p>
+      <button class="rf-button" type="button" data-done>Done</button>
     </div>
-    <div class="rf-draft-row"><strong>Subject</strong><span data-subject></span></div>
-    <label for="inquiry-message">Message</label>
-    <textarea id="inquiry-message" rows="9" aria-describedby="inquiry-hint" autocomplete="off"></textarea>
-    <p id="inquiry-hint">Fill in the details in brackets.</p>
-    <div class="rf-draft-actions">
-      <a class="rf-button" data-open-email>Open email app</a>
-      <button type="button" data-copy-message>${copyIcon}Copy message</button>
-    </div>
-    <p role="status">Send from your email app or paste the message into webmail.</p>
   </dialog>`;
   const trade = `<main id="main" class="rf">
     <section class="rf-trade" aria-labelledby="buyer-heading">

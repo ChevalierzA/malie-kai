@@ -150,14 +150,23 @@ const messages = dialog.match(/<textarea\b[^>]*>/g) ?? [];
 assert.equal(messages.length, 1, 'Expected one editable message');
 assert.match(messages[0], /\sid="inquiry-message"/);
 assert.doesNotMatch(messages[0], /\s(?:readonly|disabled)\b/);
-const copyButtons = dialog.match(/<button\b[^>]*\sdata-copy-(?:address|message)\b[^>]*>/g) ?? [];
-assert.equal(copyButtons.length, 2, 'Use separate buttons to copy the address and the draft');
-for (const action of ['data-copy-address', 'data-copy-message']) {
-  assert.equal(copyButtons.filter(button => button.includes(action)).length, 1, 'Expected one ' + action + ' button');
+assert.match(dialog, /<form method="dialog">/);
+for (const field of ['name','email','company','phone','message']) {
+  const control = dialog.match(new RegExp('<(?:input|textarea) name="' + field + '"[^>]*>'))?.[0];
+  assert(control);
+  assert.equal(control.includes(' required'), ['name','email','message'].includes(field));
 }
-const openEmail = dialog.match(/<a\b[^>]*\sdata-open-email\b[^>]*>/g) ?? [];
-assert.equal(openEmail.length, 1, 'Expected one email client link');
-assert.doesNotMatch(openEmail[0], /\shref\b/i, 'Only add an email link after preparing the draft');
+assert.match(dialog, /type="email"/);
+assert.match(dialog, /type="submit"/);
+assert.match(dialog, /data-success hidden/);
+assert.match(dialog, /role="status"/);
+assert.match(dialog, /name="_honey" hidden/);
+assert.match(dialog, /FormSubmit.*30 days/);
+assert.deepEqual(hrefs(dialog), ['mailto:' + data.email]);
+assert.doesNotMatch(dialog, /data-open-email|Local preview|Preview complete|No email was sent/i);
+assert.equal(data.messages.length, data.actions.length);
+assert(data.messages.every(message => message.trim() && !message.includes('[')));
+assert.match(data.messages[1], /MK-PF-C26-S-01/);
 
 // Five links reuse three drafts. Check the intent, label and placement of each.
 const draftLinks = html => (html.match(/<a\b[^>]*href="mailto:[^"]*\?[^"]*"[^>]*>.*?<\/a>/gs) ?? []);
@@ -185,6 +194,7 @@ for (const [i, {pathname, searchParams: params}] of drafts.entries()) {
   const [fullLabel, expectedSubject, expectedBody] = data.actions[actionOrder[i]];
   const label = triggers[i].match(/^<a\b[^>]*\sdata-inquiry="([^"]+)"/)?.[1] ?? '';
   assert.equal(text(label), fullLabel, 'Each inquiry dialog needs the full action label');
+  assert(triggers[i].includes('data-message="' + data.messages[actionOrder[i]] + '"'));
   assert.equal(subject, expectedSubject);
   assert.equal(body, expectedBody.replace(/\r?\n/g, '\r\n'));
   subjects.add(subject);
